@@ -43,7 +43,8 @@ Compared to the T-crossing, there are no bicyclists and 5*N+69 individuals.
 
 ## Installation
 
-TOBM requires Python >= 3.10.
+TOBM requires Python 3.10.
+Note that more recent Python versions might provide libraries incompatible with TOBM.
 First, initialize submodules: `git submodule update --init --recursive`.
 Install the requirements of pyauto by navigating into `pyauto` and calling `pip install -r requirements.txt`.
 Install the requirements of TOBM by calling `pip install -r requirements.txt` from this directory, and then this 
