@@ -10,8 +10,9 @@ setup(
     author_email="lukas.westhofen@dlr.de",
     include_package_data=True,
     install_requires=[
-        "numpy",
-        "sympy",
+        "numpy==2.2.6",
+        "sympy==1.14.0",
+        "shapely==1.8.0",
         "owlready2==0.40",
         "pyauto"
     ],
