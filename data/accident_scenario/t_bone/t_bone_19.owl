@@ -1,0 +1,234 @@
+<rdf:RDF xmlns:ns1="http://purl.org/auto/criticality_phenomena_formalization#" xmlns:ns2="http://www.w3.org/2000/01/rdf-schema#" xmlns:ns3="http://www.opengis.net/ont/geosparql#" xmlns:ns4="http://purl.org/auto/physics#" xmlns:ns5="http://purl.org/auto/l4_de#" xmlns:ns6="http://purl.org/auto/l4_core#" xmlns:ns7="http://www.w3.org/2002/07/owl#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:owl="http://www.w3.org/2002/07/owl#" xml:base="file:t_bone_19">
+
+<owl:Ontology rdf:about="http://purl.org/auto/t_bone"><owl:imports rdf:resource="http://purl.org/auto/" /><owl:imports rdf:resource="file:t_bone_scenery.owl" /></owl:Ontology><rdf:Description rdf:about="http://www.opengis.net/def/uom/ISO-8601/0/Gregorian">
+  <ns1:is_persistent rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ns1:is_persistent>
+</rdf:Description>
+
+<rdf:Description rdf:about="http://www.semanticweb.org/owl/owlapi/turtle#Criticality_Phenomenon">
+  <ns2:label xml:lang="de">Kritikalit&#228;tsph&#228;nomen</ns2:label>
+</rdf:Description>
+
+<rdf:Description rdf:about="http://purl.org/auto/l1_core#road1">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns3:sfContains rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://www.opengis.net/ont/geosparql#geometry1">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://purl.org/auto/l1_core#lane1">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns3:sfTouches rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://www.opengis.net/ont/geosparql#geometry2">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://purl.org/auto/l1_core#lane2">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://www.opengis.net/ont/geosparql#geometry3">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://purl.org/auto/l1_core#road2">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns4:is_behind rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfContains rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_in_front_of rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_right_of rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://www.opengis.net/ont/geosparql#geometry4">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://purl.org/auto/l1_core#lane3">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns4:is_behind rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_in_front_of rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_left_of rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_right_of rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://www.opengis.net/ont/geosparql#geometry5">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://purl.org/auto/l1_core#lane4">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns4:is_behind rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfDisjoint rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_front_of rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_right_of rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_right_of rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://www.opengis.net/ont/geosparql#geometry6">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+</rdf:Description>
+
+<ns5:Passenger_Car rdf:about="http://purl.org/auto/l4_de#car_eastbound">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns3:hasGeometry rdf:resource="http://www.opengis.net/ont/geosparql#geometry7" />
+  <ns4:has_intersecting_path rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfContains rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns3:sfDisjoint rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:sfDisjoint rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_in_front_of rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns4:is_left_of rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_properly_left_of rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:sfWithin rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns3:sfWithin rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns6:has_small_distance rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:has_velocity_x rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">10.0</ns4:has_velocity_x>
+  <ns4:has_velocity_y rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</ns4:has_velocity_y>
+  <ns4:has_velocity_z rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</ns4:has_velocity_z>
+  <ns4:has_yaw rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</ns4:has_yaw>
+  <ns4:has_speed rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">10.0</ns4:has_speed>
+  <ns4:has_height rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1.5</ns4:has_height>
+  <ns4:has_length rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">4.5</ns4:has_length>
+  <ns4:has_width rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">2.0</ns4:has_width>
+</ns5:Passenger_Car>
+
+<ns5:Passenger_Car rdf:about="http://purl.org/auto/l4_de#car_northbound">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns3:hasGeometry rdf:resource="http://www.opengis.net/ont/geosparql#geometry8" />
+  <ns4:has_intersecting_path rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns3:sfContains rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfDisjoint rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_front_of rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns4:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns4:is_near rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns4:is_right_of rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns3:sfTouches rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:sfWithin rdf:resource="http://purl.org/auto/l4_de#car_northbound" />
+  <ns3:sfWithin rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns6:has_small_distance rdf:resource="http://purl.org/auto/l4_de#car_eastbound" />
+  <ns4:has_velocity_x rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</ns4:has_velocity_x>
+  <ns4:has_velocity_y rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">10.0</ns4:has_velocity_y>
+  <ns4:has_velocity_z rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</ns4:has_velocity_z>
+  <ns4:has_yaw rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">90</ns4:has_yaw>
+  <ns4:has_speed rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">10.0</ns4:has_speed>
+  <ns4:has_height rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1.5</ns4:has_height>
+  <ns4:has_length rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">4.5</ns4:has_length>
+  <ns4:has_width rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">2.0</ns4:has_width>
+</ns5:Passenger_Car>
+
+<ns3:Geometry rdf:about="http://www.opengis.net/ont/geosparql#geometry7">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns3:asWKT rdf:datatype="http://www.w3.org/2001/XMLSchema#string">POLYGON ((31.75 24, 36.25 24, 36.25 26, 31.75 26, 31.75 24))</ns3:asWKT>
+</ns3:Geometry>
+
+<ns3:Geometry rdf:about="http://www.opengis.net/ont/geosparql#geometry8">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns3:asWKT rdf:datatype="http://www.w3.org/2001/XMLSchema#string">POLYGON ((37.75 23, 42.25 23, 42.25 25, 37.75 25, 37.75 23))</ns3:asWKT>
+</ns3:Geometry>
+
+<rdf:Description>
+  <ns7:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</ns7:minQualifiedCardinality>
+</rdf:Description>
+
+<rdf:Description>
+  <ns7:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</ns7:minQualifiedCardinality>
+</rdf:Description>
+
+
+</rdf:RDF>

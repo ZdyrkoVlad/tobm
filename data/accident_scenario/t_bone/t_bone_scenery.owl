@@ -1,0 +1,234 @@
+<rdf:RDF xmlns:ns1="http://purl.org/auto/l1_core#" xmlns:ns2="http://www.opengis.net/ont/geosparql#" xmlns:ns3="http://purl.org/auto/physics#" xmlns:ns4="http://www.w3.org/2002/07/owl#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:owl="http://www.w3.org/2002/07/owl#" xml:base="file:t_bone_scenery">
+
+<owl:Ontology rdf:about="http://purl.org/auto/t_bone_scenery"><owl:imports rdf:resource="http://purl.org/auto/" /></owl:Ontology><ns1:Road rdf:about="http://purl.org/auto/l1_core#road1">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns2:hasGeometry rdf:resource="http://www.opengis.net/ont/geosparql#geometry1" />
+  <ns2:sfContains rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns2:sfContains rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns2:sfContains rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns2:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfTouches rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns2:sfWithin rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:has_length rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">80</ns3:has_length>
+  <ns3:has_width rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</ns3:has_width>
+</ns1:Road>
+
+<ns2:Geometry rdf:about="http://www.opengis.net/ont/geosparql#geometry1">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns2:asWKT rdf:datatype="http://www.w3.org/2001/XMLSchema#string">POLYGON ((-40 20, 40 20, 40 30, -40 30, -40 20))</ns2:asWKT>
+</ns2:Geometry>
+
+<ns1:Lane rdf:about="http://purl.org/auto/l1_core#lane1">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns2:hasGeometry rdf:resource="http://www.opengis.net/ont/geosparql#geometry2" />
+  <ns1:has_road rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns2:sfContains rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns2:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfTouches rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns2:sfTouches rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns2:sfWithin rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns2:sfWithin rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:has_length rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">80</ns3:has_length>
+  <ns3:has_width rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">5.0</ns3:has_width>
+</ns1:Lane>
+
+<ns2:Geometry rdf:about="http://www.opengis.net/ont/geosparql#geometry2">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns2:asWKT rdf:datatype="http://www.w3.org/2001/XMLSchema#string">POLYGON ((-40 25, 40 25, 40 30, -40 30, -40 25))</ns2:asWKT>
+</ns2:Geometry>
+
+<ns1:Lane rdf:about="http://purl.org/auto/l1_core#lane2">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns2:hasGeometry rdf:resource="http://www.opengis.net/ont/geosparql#geometry3" />
+  <ns1:has_road rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns2:sfContains rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns2:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfTouches rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns2:sfTouches rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns2:sfWithin rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns2:sfWithin rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:has_length rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">80</ns3:has_length>
+  <ns3:has_width rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">5.0</ns3:has_width>
+</ns1:Lane>
+
+<ns2:Geometry rdf:about="http://www.opengis.net/ont/geosparql#geometry3">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns2:asWKT rdf:datatype="http://www.w3.org/2001/XMLSchema#string">POLYGON ((-40 20, 40 20, 40 25, -40 25, -40 20))</ns2:asWKT>
+</ns2:Geometry>
+
+<ns1:Road rdf:about="http://purl.org/auto/l1_core#road2">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns2:hasGeometry rdf:resource="http://www.opengis.net/ont/geosparql#geometry4" />
+  <ns2:sfContains rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns2:sfContains rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns2:sfContains rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns2:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns2:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns2:sfWithin rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:has_length rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</ns3:has_length>
+  <ns3:has_width rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">60</ns3:has_width>
+</ns1:Road>
+
+<ns2:Geometry rdf:about="http://www.opengis.net/ont/geosparql#geometry4">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns2:asWKT rdf:datatype="http://www.w3.org/2001/XMLSchema#string">POLYGON ((45 -30, 45 30, 35 30, 35 -30, 45 -30))</ns2:asWKT>
+</ns2:Geometry>
+
+<ns1:Lane rdf:about="http://purl.org/auto/l1_core#lane3">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns2:hasGeometry rdf:resource="http://www.opengis.net/ont/geosparql#geometry5" />
+  <ns1:has_road rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfContains rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns2:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns2:sfOverlaps rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns2:sfTouches rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns2:sfWithin rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns2:sfWithin rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:has_length rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</ns3:has_length>
+  <ns3:has_width rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">5.0</ns3:has_width>
+</ns1:Lane>
+
+<ns2:Geometry rdf:about="http://www.opengis.net/ont/geosparql#geometry5">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns2:asWKT rdf:datatype="http://www.w3.org/2001/XMLSchema#string">POLYGON ((40 -30, 40 30, 35 30, 35 -30, 40 -30))</ns2:asWKT>
+</ns2:Geometry>
+
+<ns1:Lane rdf:about="http://purl.org/auto/l1_core#lane4">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns2:hasGeometry rdf:resource="http://www.opengis.net/ont/geosparql#geometry6" />
+  <ns1:has_road rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfContains rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns2:sfIntersects rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns2:sfTouches rdf:resource="http://purl.org/auto/l1_core#lane1" />
+  <ns2:sfTouches rdf:resource="http://purl.org/auto/l1_core#lane2" />
+  <ns2:sfTouches rdf:resource="http://purl.org/auto/l1_core#lane3" />
+  <ns2:sfTouches rdf:resource="http://purl.org/auto/l1_core#road1" />
+  <ns2:sfWithin rdf:resource="http://purl.org/auto/l1_core#lane4" />
+  <ns2:sfWithin rdf:resource="http://purl.org/auto/l1_core#road2" />
+  <ns3:has_length rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10</ns3:has_length>
+  <ns3:has_width rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">5.0</ns3:has_width>
+</ns1:Lane>
+
+<ns2:Geometry rdf:about="http://www.opengis.net/ont/geosparql#geometry6">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns2:asWKT rdf:datatype="http://www.w3.org/2001/XMLSchema#string">POLYGON ((45 -30, 45 30, 40 30, 40 -30, 45 -30))</ns2:asWKT>
+</ns2:Geometry>
+
+<rdf:Description>
+  <ns4:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</ns4:minQualifiedCardinality>
+</rdf:Description>
+
+
+</rdf:RDF>

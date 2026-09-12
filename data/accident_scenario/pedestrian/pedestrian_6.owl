@@ -1,0 +1,182 @@
+<rdf:RDF xmlns:ns1="http://purl.org/auto/criticality_phenomena_formalization#" xmlns:ns2="http://www.w3.org/2000/01/rdf-schema#" xmlns:ns3="http://purl.org/auto/physics#" xmlns:ns4="http://www.opengis.net/ont/geosparql#" xmlns:ns5="http://purl.org/auto/l4_core#" xmlns:ns6="http://purl.org/auto/l4_de#" xmlns:ns7="http://www.w3.org/2002/07/owl#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:owl="http://www.w3.org/2002/07/owl#" xml:base="file:pedestrian_6">
+
+<owl:Ontology rdf:about="http://purl.org/auto/pedestrian"><owl:imports rdf:resource="http://purl.org/auto/" /><owl:imports rdf:resource="file:pedestrian_scenery.owl" /></owl:Ontology><rdf:Description rdf:about="http://www.opengis.net/def/uom/ISO-8601/0/Gregorian">
+  <ns1:is_persistent rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ns1:is_persistent>
+</rdf:Description>
+
+<rdf:Description rdf:about="http://www.semanticweb.org/owl/owlapi/turtle#Criticality_Phenomenon">
+  <ns2:label xml:lang="de">Kritikalit&#228;tsph&#228;nomen</ns2:label>
+</rdf:Description>
+
+<rdf:Description rdf:about="http://purl.org/auto/l1_de#urban_road1">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns3:is_behind rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns4:sfContains rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns4:sfContains rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_in_front_of rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns4:sfIntersects rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns4:sfIntersects rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_left_of rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://www.opengis.net/ont/geosparql#geometry1">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://purl.org/auto/l1_de#walkway1">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns3:is_behind rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns4:sfDisjoint rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns4:sfDisjoint rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_in_front_of rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_left_of rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_left_of rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://www.opengis.net/ont/geosparql#geometry2">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://purl.org/auto/l1_core#driveable_lane1">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns3:is_behind rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns4:sfContains rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns4:sfContains rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_in_front_of rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns4:sfIntersects rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns4:sfIntersects rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_left_of rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://www.opengis.net/ont/geosparql#geometry3">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://purl.org/auto/l1_de#walkway2">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns3:is_behind rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_behind rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns4:sfDisjoint rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns4:sfDisjoint rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_left_of rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_right_of rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+</rdf:Description>
+
+<rdf:Description rdf:about="http://www.opengis.net/ont/geosparql#geometry4">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+</rdf:Description>
+
+<ns5:Pedestrian rdf:about="http://purl.org/auto/l4_core#vulnerable_pedestrian">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns4:hasGeometry rdf:resource="http://www.opengis.net/ont/geosparql#geometry6" />
+  <ns3:has_intersecting_path rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns4:sfContains rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns4:sfDisjoint rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns4:sfDisjoint rdf:resource="http://purl.org/auto/l1_de#walkway1" />
+  <ns4:sfDisjoint rdf:resource="http://purl.org/auto/l1_de#walkway2" />
+  <ns3:is_in_front_of rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#driveable_lane1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_de#urban_road1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_de#walkway1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_de#walkway2" />
+  <ns4:sfIntersects rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns4:sfIntersects rdf:resource="http://purl.org/auto/l1_core#driveable_lane1" />
+  <ns4:sfIntersects rdf:resource="http://purl.org/auto/l1_de#urban_road1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#driveable_lane1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_de#urban_road1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_de#walkway2" />
+  <ns3:is_right_of rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_properly_right_of rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns4:sfWithin rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns4:sfWithin rdf:resource="http://purl.org/auto/l1_core#driveable_lane1" />
+  <ns4:sfWithin rdf:resource="http://purl.org/auto/l1_de#urban_road1" />
+  <ns5:has_small_distance rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:has_velocity_x rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</ns3:has_velocity_x>
+  <ns3:has_velocity_y rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">2.0</ns3:has_velocity_y>
+  <ns3:has_velocity_z rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</ns3:has_velocity_z>
+  <ns3:has_yaw rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">90</ns3:has_yaw>
+  <ns3:has_speed rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">2.0</ns3:has_speed>
+  <ns3:has_height rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1.75</ns3:has_height>
+  <ns3:has_length rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.6</ns3:has_length>
+  <ns3:has_width rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.6</ns3:has_width>
+</ns5:Pedestrian>
+
+<ns6:Passenger_Car rdf:about="http://purl.org/auto/l4_de#vehicle">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns4:hasGeometry rdf:resource="http://www.opengis.net/ont/geosparql#geometry5" />
+  <ns3:has_intersecting_path rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns4:sfContains rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns4:sfDisjoint rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns4:sfDisjoint rdf:resource="http://purl.org/auto/l1_de#walkway1" />
+  <ns4:sfDisjoint rdf:resource="http://purl.org/auto/l1_de#walkway2" />
+  <ns3:is_in_front_of rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_core#driveable_lane1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_de#urban_road1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_de#walkway1" />
+  <ns3:is_in_proximity rdf:resource="http://purl.org/auto/l1_de#walkway2" />
+  <ns4:sfIntersects rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns4:sfIntersects rdf:resource="http://purl.org/auto/l1_core#driveable_lane1" />
+  <ns4:sfIntersects rdf:resource="http://purl.org/auto/l1_de#urban_road1" />
+  <ns3:is_left_of rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_properly_left_of rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_core#driveable_lane1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_de#urban_road1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_de#walkway1" />
+  <ns3:is_near rdf:resource="http://purl.org/auto/l1_de#walkway2" />
+  <ns4:sfWithin rdf:resource="http://purl.org/auto/l4_de#vehicle" />
+  <ns4:sfWithin rdf:resource="http://purl.org/auto/l1_core#driveable_lane1" />
+  <ns4:sfWithin rdf:resource="http://purl.org/auto/l1_de#urban_road1" />
+  <ns5:has_small_distance rdf:resource="http://purl.org/auto/l4_core#vulnerable_pedestrian" />
+  <ns3:has_velocity_x rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">12.0</ns3:has_velocity_x>
+  <ns3:has_velocity_y rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</ns3:has_velocity_y>
+  <ns3:has_velocity_z rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</ns3:has_velocity_z>
+  <ns3:has_yaw rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">0</ns3:has_yaw>
+  <ns3:has_speed rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">12.0</ns3:has_speed>
+  <ns3:has_height rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1.5</ns3:has_height>
+  <ns3:has_length rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">4.5</ns3:has_length>
+  <ns3:has_width rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">2.0</ns3:has_width>
+</ns6:Passenger_Car>
+
+<ns4:Geometry rdf:about="http://www.opengis.net/ont/geosparql#geometry5">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns4:asWKT rdf:datatype="http://www.w3.org/2001/XMLSchema#string">POLYGON ((12.95 4, 17.449999999999996 4, 17.449999999999996 6, 12.95 6, 12.95 4))</ns4:asWKT>
+</ns4:Geometry>
+
+<ns4:Geometry rdf:about="http://www.opengis.net/ont/geosparql#geometry6">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
+  <ns4:asWKT rdf:datatype="http://www.w3.org/2001/XMLSchema#string">POLYGON ((19.7 2.900000000000001, 20.3 2.900000000000001, 20.3 3.500000000000001, 19.7 3.500000000000001, 19.7 2.900000000000001))</ns4:asWKT>
+</ns4:Geometry>
+
+<rdf:Description>
+  <ns7:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</ns7:minQualifiedCardinality>
+</rdf:Description>
+
+<rdf:Description>
+  <ns7:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</ns7:minQualifiedCardinality>
+</rdf:Description>
+
+
+</rdf:RDF>
