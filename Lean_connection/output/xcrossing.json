@@ -1,0 +1,9 @@
+{
+  "success": false,
+  "theorems_proved": 0,
+  "queries_evaluated": 0,
+  "satisfied_queries": [],
+  "query_matches": {},
+  "errors_count": 1,
+  "duration_sec": 301.074
+}

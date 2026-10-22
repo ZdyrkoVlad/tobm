@@ -199,6 +199,89 @@ def cmd_tbox(args):
         print("\n" + code)
 
 
+def cmd_temporal(args):
+    """Handles the 'temporal' subcommand for MTCQ / temporal reasoning."""
+    try:
+        from Lean_connection.temporal_parser import TCQParser, KBSParser
+        from Lean_connection.temporal_lean_generator import TemporalLeanGenerator
+    except ImportError:
+        from temporal_parser import TCQParser, KBSParser
+        from temporal_lean_generator import TemporalLeanGenerator
+    import glob
+
+    print(f"[*] Loading temporal scenario (KBS): {args.kbs_file}")
+    kbs_parser = KBSParser()
+    model = kbs_parser.parse_kbs(args.kbs_file, max_frames=args.max_frames)
+    print(f"[+] Loaded scenario: {model.total_steps} time steps, {len(model.individuals)} individuals, "
+          f"{len(model.classes)} classes.")
+
+    tcq_parser = TCQParser()
+    queries = []
+    if args.query:
+        if not os.path.exists(args.query):
+            print(f"[!] Error: Query file not found: {args.query}")
+            return 1
+        q = tcq_parser.parse_file(args.query)
+        queries.append(q)
+        print(f"[+] Loaded 1 query: {q.name} ({q.description})")
+    else:
+        q_dir = args.queries_dir or "queries"
+        if os.path.exists(q_dir):
+            q_files = sorted(glob.glob(os.path.join(q_dir, "*.tcq")))
+            for qf in q_files:
+                q = tcq_parser.parse_file(qf)
+                queries.append(q)
+            print(f"[+] Loaded {len(queries)} queries from {q_dir}/")
+        else:
+            print(f"[!] Warning: No query specified and directory {q_dir} not found.")
+
+    generator = TemporalLeanGenerator()
+    lean_code = generator.generate(
+        model,
+        queries=queries,
+        max_individuals=args.max_individuals,
+        verify_theorems=True
+    )
+
+    out_path = args.output or "Lean_connection/output/temporal_scene.lean"
+    out_dir = os.path.dirname(out_path)
+    if out_dir and not os.path.exists(out_dir):
+        os.makedirs(out_dir, exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(lean_code)
+    print(f"[✓] Generated temporal Lean 4 formalization: {out_path}")
+
+    if args.verify:
+        print(f"[*] Running Lean 4 typechecker & model checking engine...")
+        verifier = LeanVerifier()
+        t_res = verifier.verify_temporal_file(out_path, timeout=args.timeout)
+        print(f"[+] Result: success={t_res.success}, elapsed={round(t_res.duration_sec, 2)}s")
+        if t_res.theorems_proved:
+            print(f"    Theorems verified by kernel ({len(t_res.theorems_proved)}):")
+            for thm in t_res.theorems_proved:
+                print(f"      ✓ {thm}")
+        print("    Query matches:")
+        for q_name, matches in t_res.query_matches.items():
+            if matches:
+                print(f"      ✓ {q_name}: SATISFIED ({len(matches)} match(es))")
+                for m in matches:
+                    items = ", ".join(f"{k}={v}" for k, v in m.items())
+                    print(f"          → {items}")
+            else:
+                print(f"      - {q_name}: NOT_SATISFIED")
+
+        if args.json_report:
+            report_dir = os.path.dirname(args.json_report)
+            if report_dir and not os.path.exists(report_dir):
+                os.makedirs(report_dir, exist_ok=True)
+            with open(args.json_report, "w", encoding="utf-8") as f:
+                json.dump(t_res.summary(), f, indent=2)
+            print(f"[✓] Verification report saved to: {args.json_report}")
+
+        return 0 if t_res.success else 1
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="owl2lean",
@@ -253,6 +336,19 @@ def main():
     p_tbox.add_argument("-o", "--output", type=str, help="Output .lean file path")
     p_tbox.add_argument("--mode", choices=["minimal", "mathlib"], default="minimal", help="Formalization mode")
     p_tbox.set_defaults(func=cmd_tbox)
+
+    # Subcommand: temporal
+    p_temp = subparsers.add_parser("temporal", help="Translate and verify temporal queries (.tcq) over .kbs scenario")
+    p_temp.add_argument("kbs_file", type=str, help="Input .kbs scenario file")
+    p_temp.add_argument("-q", "--query", type=str, help="Specific .tcq query file to evaluate")
+    p_temp.add_argument("--queries-dir", type=str, default="queries", help="Directory with .tcq query files (default: queries)")
+    p_temp.add_argument("-o", "--output", type=str, help="Output .lean file path")
+    p_temp.add_argument("--verify", action="store_true", help="Run Lean 4 kernel verification and model checking")
+    p_temp.add_argument("--max-frames", type=int, default=None, help="Limit number of time frames from .kbs")
+    p_temp.add_argument("--max-individuals", type=int, default=100, help="Limit number of individuals")
+    p_temp.add_argument("--timeout", type=int, default=120, help="Lean 4 execution timeout in seconds")
+    p_temp.add_argument("--json-report", type=str, help="Write verification report to JSON file")
+    p_temp.set_defaults(func=cmd_temporal)
 
     args = parser.parse_args()
     return args.func(args)

@@ -81,16 +81,33 @@ python owl2lean.py batch ../data/x/1/x_s0_n1.kbs --scenery ../data/x/1/x_s0_n1_s
 
 # 5. Генерація детермінованого аварійного сценарію та верифікація зіткнення
 python ../scripts/generate_deterministic_accident.py --type head_on --verify-lean
+# 5. Часовий різонінг (Temporal Reasoning & MTCQ / .tcq) над .kbs сценаріями
+python owl2lean.py temporal ../data/accident_scenario/pedestrian/pedestrian.kbs \
+    --query ../queries/01_intersecting_vru.tcq \
+    -o output/pedestrian_temporal.lean \
+    --verify \
+    --json-report output/report.json
+
+# 6. Оцінка всіх 4 запитів (.tcq) над послідовністю кадрів
+python owl2lean.py temporal ../data/accident_scenario/pedestrian/pedestrian.kbs \
+    --queries-dir ../queries \
+    -o output/pedestrian_all.lean \
+    --verify
 ```
 
 ---
 
 ## 5. Структура коду
 
-- `owl_parser.py`: парсинг RDF/XML та OWL за допомогою `rdflib` і `owlready2`, санітизація ідентифікаторів під синтаксис Lean 4.
-- `lean_generator.py`: перетворення проміжної моделі в синтаксично коректний Lean 4 код.
-- `query_generator.py`: генерація гіпотез виведення (subsumption, transitivity, instance membership).
-- `verify.py`: виклик `lean` компілятора, збір діагностики та формування звіту перевірки.
-- `owl2lean.py`: головна консольна утиліта з підкомандами `translate`, `verify`, `batch`.
+- `TemporalRules.lean`: окрема модульна бібліотека правил безпеки руху (4 правила MTCQ / .tcq) та LTLf операторів з англомовними коментарями.
+- `lakefile.lean`: конфігурація Lean 4 / Lake для автоматичної компіляції та імпорту бібліотеки `TemporalRules`.
+- `temporal_lean_generator.py`: генерація коду сценарію з імпортом `TemporalRules` (`TrafficModel Ind`), таблиць динамічних фактів сцени та формальних теорем.
+- `temporal_parser.py`: парсинг послідовностей кадрів `.kbs` та часових кон'юнктивних запитів `.tcq` / MTCQ (формат Topllet) у AST.
+- `lean_generator.py`: перетворення проміжної моделі статичної онтології в Lean 4 код.
+- `query_generator.py`: процедурна генерація гіпотез статичного виведення (subsumption, transitivity, instance membership).
+- `verify.py`: виклик `lean` компілятора та `lean --run`, верифікація теорем у ядрі Lean 4 та збір результатів модельного різонінгу.
+- `owl2lean.py`: головна консольна утиліта з підкомандами `translate`, `verify`, `batch`, `temporal`, `tbox`.
+- `test_temporal.py`: модульні та наскрізні тести для часового різонінгу.
 - `templates/auto_ontology.lean`: зразковий еталонний файл Lean 4.
 - `../scripts/generate_deterministic_accident.py`: генератор детермінованих сценаріїв аварій (`head_on`, `rear_end`, `pedestrian`, `t_bone`) з прямою підтримкою Lean 4 верифікації.
+

@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "theorems_proved": 1,
+  "queries_evaluated": 4,
+  "satisfied_queries": [
+    "01_intersecting_vru"
+  ],
+  "query_matches": {
+    "01_intersecting_vru": [
+      {
+        "?x": "vehicle",
+        "?v": "vulnerable_pedestrian"
+      }
+    ],
+    "02_passing_parking_vehicles": [],
+    "03_right_turn": [],
+    "04_lane_change_no_signal": []
+  },
+  "errors_count": 0,
+  "duration_sec": 9.81
+}

@@ -26,8 +26,42 @@ with l4_de:
             new_self.has_height = self.has_height
             new_self.has_length = self.has_length
             new_self.has_width = self.has_width
-            new_geo = translate(self.get_geometry(), xoff=vx * delta_t, yoff=vy * delta_t)
-            new_self.hasGeometry[0].asWKT = [new_geo.wkt]
+            geom = self.get_geometry()
+            if geom is not None and hasattr(new_self, "hasGeometry") and len(new_self.hasGeometry) > 0:
+                new_geo = translate(geom, xoff=vx * delta_t, yoff=vy * delta_t)
+                new_self.hasGeometry[0].asWKT = [new_geo.wkt]
+
+    class Bicyclist(Dynamical_Object):
+        def simulate(self, mapping: dict[owlready2.NamedIndividual, owlready2.NamedIndividual], delta_t: float | int = 0):
+            vx = self.has_velocity_x if self.has_velocity_x is not None else 0.0
+            vy = self.has_velocity_y if self.has_velocity_y is not None else 0.0
+            new_self = mapping[self]
+            new_self.set_velocity(vx, vy)
+            new_self.has_yaw = self.has_yaw
+            new_self.has_speed = self.has_speed
+            new_self.has_height = self.has_height
+            new_self.has_length = self.has_length
+            new_self.has_width = self.has_width
+            geom = self.get_geometry()
+            if geom is not None and hasattr(new_self, "hasGeometry") and len(new_self.hasGeometry) > 0:
+                new_geo = translate(geom, xoff=vx * delta_t, yoff=vy * delta_t)
+                new_self.hasGeometry[0].asWKT = [new_geo.wkt]
+
+    class Bicycle(Dynamical_Object):
+        def simulate(self, mapping: dict[owlready2.NamedIndividual, owlready2.NamedIndividual], delta_t: float | int = 0):
+            vx = self.has_velocity_x if self.has_velocity_x is not None else 0.0
+            vy = self.has_velocity_y if self.has_velocity_y is not None else 0.0
+            new_self = mapping[self]
+            new_self.set_velocity(vx, vy)
+            new_self.has_yaw = self.has_yaw
+            new_self.has_speed = self.has_speed
+            new_self.has_height = self.has_height
+            new_self.has_length = self.has_length
+            new_self.has_width = self.has_width
+            geom = self.get_geometry()
+            if geom is not None and hasattr(new_self, "hasGeometry") and len(new_self.hasGeometry) > 0:
+                new_geo = translate(geom, xoff=vx * delta_t, yoff=vy * delta_t)
+                new_self.hasGeometry[0].asWKT = [new_geo.wkt]
 
 
 with l4_co:
@@ -42,5 +76,7 @@ with l4_co:
             new_self.has_height = self.has_height
             new_self.has_length = self.has_length
             new_self.has_width = self.has_width
-            new_geo = translate(self.get_geometry(), xoff=vx * delta_t, yoff=vy * delta_t)
-            new_self.hasGeometry[0].asWKT = [new_geo.wkt]
+            geom = self.get_geometry()
+            if geom is not None and hasattr(new_self, "hasGeometry") and len(new_self.hasGeometry) > 0:
+                new_geo = translate(geom, xoff=vx * delta_t, yoff=vy * delta_t)
+                new_self.hasGeometry[0].asWKT = [new_geo.wkt]

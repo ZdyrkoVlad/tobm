@@ -126,3 +126,18 @@ python Lean_connection/owl2lean.py verify data/x/1/x_s0_n1_i_0.owl \
     --scenery data/x/1/x_s0_n1_scenery.owl \
     --json-report Lean_connection/output/report.json
 ```
+
+### 4. Часовий різонінг (Temporal Reasoning / MTCQ) над .kbs сценаріями
+Оцінка та формальна перевірка часових правил (`.tcq`) над послідовністю кадрів OWL:
+```bash
+python Lean_connection/owl2lean.py temporal data/accident_scenario/pedestrian/pedestrian.kbs \
+    --queries-dir queries/ \
+    -o Lean_connection/output/pedestrian_all.lean \
+    --verify \
+    --json-report Lean_connection/output/pedestrian_all.json
+```
+**Результат роботи різонера:**
+* Автоматично доведена теорема: `thm_item_01_intersecting_vru_vehicle_vulnerable_pedestrian` (ядром Lean 4 через `rfl`).
+* Знайдено свідків порушення/зіткнення: `[MATCH] ?x=vehicle, ?v=vulnerable_pedestrian`.
+* Сформовано структурований JSON-звіт із переліком спрацьованих правил.
+

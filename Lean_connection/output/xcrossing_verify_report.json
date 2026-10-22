@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "returncode": 0,
+  "theorems_proved": 6,
+  "errors_count": 0,
+  "duration_sec": 0.953,
+  "owl_file": "data/accident_scenario/xcrossing/xcrossing_8.owl",
+  "lean_file": "/tmp/xcrossing_8.lean"
+}

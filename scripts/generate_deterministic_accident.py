@@ -178,6 +178,118 @@ def setup_tbone_scenario(sc_name: str = "T-bone Collision", speed1: float = 10.0
     return sc, [car1, car2]
 
 
+def setup_xcrossing_scenario(sc_name: str = "X-Crossing Multi-Agent Accident", speed1: float = 10.0, speed2: float = 10.0):
+    """
+    Creates an X-crossing intersection collision scenario featuring:
+    - At least 5 passenger cars (Car 1 and Car 2 colliding in intersection, plus 3 traffic cars)
+    - 12 pedestrians (a dozen) distributed on walkways and pedestrian fords
+    - 3 bicyclists on road lanes
+    """
+    from tobm.scenarios.xcrossing import XCrossing
+    xc = XCrossing("/tmp/xc_dummy", duration=1, delta_t=0.1)
+    statics = xc._create_scenery()
+    statics._name = "X-Crossing Scenery"
+
+    sc = Scenario(1, scenery=statics, name=sc_name, more_extras=["sim_models.accident_model"], load_cp=True)
+    sc.set_scenery(statics)
+
+    l4_de = sc[0].ontology(auto.Ontology.L4_DE)
+    l4_co = sc[0].ontology(auto.Ontology.L4_Core)
+
+    participants = []
+
+    # 1. Primary colliding vehicle (Eastbound from West arm)
+    car1 = l4_de.Passenger_Car("car1_east")
+    car1.set_geometry(-20, -2.25, length=4.5, width=2.0)
+    car1.set_velocity(speed1, 0)
+    car1.has_speed = speed1
+    car1.has_yaw = 0
+    car1.has_height = 1.5
+    participants.append(car1)
+
+    # 2. Secondary colliding vehicle (Northbound from South arm)
+    car2 = l4_de.Passenger_Car("car2_north")
+    car2.set_geometry(-2.25, -20, length=4.5, width=2.0)
+    car2.set_velocity(0, speed2)
+    car2.has_speed = speed2
+    car2.has_yaw = 90
+    car2.has_height = 1.5
+    participants.append(car2)
+
+    # 3. Third vehicle (Westbound in East arm)
+    car3 = l4_de.Passenger_Car("car3_west")
+    car3.set_geometry(35, 2.25, length=4.5, width=2.0)
+    car3.set_velocity(-6.0, 0)
+    car3.has_speed = 6.0
+    car3.has_yaw = 180
+    car3.has_height = 1.5
+    participants.append(car3)
+
+    # 4. Fourth vehicle (Southbound in North arm)
+    car4 = l4_de.Passenger_Car("car4_south")
+    car4.set_geometry(2.25, 35, length=4.5, width=2.0)
+    car4.set_velocity(0, -5.0)
+    car4.has_speed = 5.0
+    car4.has_yaw = 270
+    car4.has_height = 1.5
+    participants.append(car4)
+
+    # 5. Fifth vehicle (Eastbound tailgater / follower behind car1)
+    car5 = l4_de.Passenger_Car("car5_tail")
+    car5.set_geometry(-45, -2.25, length=4.5, width=2.0)
+    car5.set_velocity(7.0, 0)
+    car5.has_speed = 7.0
+    car5.has_yaw = 0
+    car5.has_height = 1.5
+    participants.append(car5)
+
+    # 6. A dozen (12) pedestrians
+    ped_coords = [
+        (-12.0, -8.75, 0.0, 0.8, 90),
+        (-12.0, 8.75, 0.0, -0.8, 270),
+        (-25.0, 8.75, 1.0, 0.0, 0),
+        (-8.75, -12.0, 0.8, 0.0, 0),
+        (8.75, -12.0, -0.8, 0.0, 180),
+        (8.75, -25.0, 0.0, 1.0, 90),
+        (12.0, -8.75, 0.0, 0.8, 90),
+        (12.0, 8.75, 0.0, -0.8, 270),
+        (25.0, -8.75, -1.0, 0.0, 180),
+        (-8.75, 12.0, 0.8, 0.0, 0),
+        (8.75, 12.0, -0.8, 0.0, 180),
+        (-8.75, 25.0, 0.0, -1.0, 270),
+    ]
+    for i, (x, y, vx, vy, yaw) in enumerate(ped_coords, start=1):
+        ped = l4_co.Pedestrian(f"pedestrian_{i}")
+        ped.set_geometry(x, y, length=0.6, width=0.6)
+        ped.set_velocity(vx, vy)
+        ped.has_speed = (vx**2 + vy**2)**0.5
+        ped.has_yaw = yaw
+        ped.has_height = 1.75
+        participants.append(ped)
+
+    # 7. 3 Bicyclists (Bicycle + Bicyclist)
+    bike_coords = [
+        (-30.0, -5.75, 4.5, 0.0, 0),
+        (30.0, 5.75, -4.0, 0.0, 180),
+        (-5.75, 28.0, 0.0, -4.0, 270),
+    ]
+    for i, (x, y, vx, vy, yaw) in enumerate(bike_coords, start=1):
+        bike = l4_de.Bicycle(f"bicycle_{i}")
+        bike.set_geometry(x, y, length=1.8, width=0.6)
+        bike.set_velocity(vx, vy)
+        bike.has_speed = (vx**2 + vy**2)**0.5
+        bike.has_yaw = yaw
+        bike.has_height = 1.5
+        participants.append(bike)
+
+        cyclist = l4_de.Bicyclist(f"bicyclist_{i}")
+        cyclist.drives = [bike]
+        cyclist.has_height = None
+        participants.append(cyclist)
+
+    return sc, participants
+
+
 def run_scenario(scenario_type: str = "head_on",
                  duration: float = 2.0,
                  hertz: int = 10,
@@ -216,8 +328,13 @@ def run_scenario(scenario_type: str = "head_on",
         s1 = speed1 if speed1 is not None else 10.0
         s2 = speed2 if speed2 is not None else 10.0
         sc, participants = setup_tbone_scenario(speed1=s1, speed2=s2)
+    elif scenario_type == "xcrossing":
+        s1 = speed1 if speed1 is not None else 10.0
+        s2 = speed2 if speed2 is not None else 10.0
+        sc, participants = setup_xcrossing_scenario(speed1=s1, speed2=s2)
     else:
         raise ValueError(f"Unknown scenario type: {scenario_type}")
+
 
     print(f"[+] Participants created: {[p.name for p in participants]}")
     print(f"[+] Initial scene collision status: {sc[0].has_accident()}")
@@ -277,11 +394,8 @@ def run_scenario(scenario_type: str = "head_on",
 
         print(f"[+] Intermediate model extracted: {len(model.classes)} classes, {len(model.individuals)} individuals, {len(model.property_assertions)} assertions.")
 
-        qgen = QueryGenerator(mode="minimal")
-        queries = qgen.generate_all_queries(model)
-
         lgen = LeanGenerator(mode="minimal", namespace=f"Accident_{scenario_type}")
-        lean_code = lgen.generate(model, queries=queries, max_facts=50, max_individuals=30)
+        lean_code = lgen.generate(model, queries=None, max_facts=100, max_individuals=50)
 
         lean_out_file = out_path / f"{base_filename}_{target_scene_idx}.lean"
         lean_out_file.write_text(lean_code, encoding="utf-8")
@@ -300,7 +414,7 @@ def main():
         prog="generate_deterministic_accident.py",
         description="Generate deterministic accident scenarios (head-on, rear-end, pedestrian, t-bone) using pyauto."
     )
-    parser.add_argument("--type", "-t", choices=["head_on", "rear_end", "pedestrian", "t_bone"],
+    parser.add_argument("--type", "-t", choices=["head_on", "rear_end", "pedestrian", "t_bone", "xcrossing"],
                         default="head_on", help="Type of collision scenario to generate.")
     parser.add_argument("--output", "-o", default="data/accident_scenario",
                         help="Output directory to save generated OWL files and .kbs file.")
