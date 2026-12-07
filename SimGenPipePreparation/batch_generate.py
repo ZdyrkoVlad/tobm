@@ -52,6 +52,14 @@ from SimGenPipePreparation.generate_scene import (
     update_csv_registry,
     CSV_COLUMNS
 )
+from SimGenPipePreparation.parametric_scenarios import (
+    ARCHETYPE_SPECS,
+    OUTCOME_MODES,
+    BG_TRAFFIC_LEVELS,
+    generate_parametric_scenario,
+    verify_scenario_with_lean,
+    metadata_to_csv_record,
+)
 from SimGenPipePreparation.export_visuals import export_scenario_visuals
 
 logger = logging.getLogger("batch_generate")
@@ -170,11 +178,32 @@ SCENARIO_MATRIX = [
 ]
 
 
+def build_parametric_matrix(archetypes: List[str] = None, bg_traffic: str = "low") -> List[Dict[str, Any]]:
+    """Builds the 9 x 3 parametric scenario matrix (27 scenarios by default)."""
+    archs = archetypes or list(ARCHETYPE_SPECS.keys())
+    matrix: List[Dict[str, Any]] = []
+    for arch in archs:
+        spec = ARCHETYPE_SPECS[arch]
+        for mode in OUTCOME_MODES:
+            matrix.append({
+                "name": f"{arch}_{mode}",
+                "type": arch,
+                "mode": mode,
+                "bg_traffic": bg_traffic,
+                "duration": 4.0,
+                "hertz": 10,
+                "description": f"{spec['description']} [mode={mode}]",
+            })
+    return matrix
+
+
 def generate_batch(scenarios: List[Dict[str, Any]],
                    output_base_dir: Path,
                    csv_path: Path,
                    render_visuals: bool = True,
-                   dpi: int = 150) -> List[Dict[str, Any]]:
+                   dpi: int = 150,
+                   show_hud: bool = True,
+                   verify_lean: bool = False) -> List[Dict[str, Any]]:
     """
     Executes batch generation across all scenarios in the provided list.
     """
@@ -187,12 +216,13 @@ def generate_batch(scenarios: List[Dict[str, Any]],
     print(f"[*] Target Directory:        {output_base_dir}")
     print(f"[*] Central Registry CSV:    {csv_path}")
     print(f"[*] Render Visuals:          {'ENABLED' if render_visuals else 'DISABLED'}")
+    print(f"[*] Lean 4 Verification:     {'ENABLED' if verify_lean else 'SKIPPED'}")
     print("=" * 70 + "\n")
 
     for idx, sc_cfg in enumerate(scenarios, 1):
         sc_name = sc_cfg["name"]
         sc_type = sc_cfg["type"]
-        duration = sc_cfg.get("duration", 2.0)
+        duration = sc_cfg.get("duration", 4.0 if sc_type in ARCHETYPE_SPECS else 2.0)
         hertz = sc_cfg.get("hertz", 10)
         scenario_dir = output_base_dir / sc_name
         scenario_dir.mkdir(parents=True, exist_ok=True)
@@ -201,7 +231,23 @@ def generate_batch(scenarios: List[Dict[str, Any]],
         print(f"    • Description: {sc_cfg.get('description', '')}")
 
         try:
-            if sc_type.startswith("tobm_"):
+            if sc_type in ARCHETYPE_SPECS:
+                meta = generate_parametric_scenario(
+                    archetype=sc_type,
+                    mode=sc_cfg.get("mode", "violation_crash"),
+                    name=sc_name,
+                    output_scenario_dir=scenario_dir,
+                    duration=duration,
+                    hertz=hertz,
+                    bg_traffic=sc_cfg.get("bg_traffic", "low"),
+                    speed1=sc_cfg.get("speed1"),
+                    speed2=sc_cfg.get("speed2"),
+                )
+                if verify_lean:
+                    print(f"    • Verifying with Lean 4...")
+                    meta = verify_scenario_with_lean(scenario_dir, meta)
+                record = metadata_to_csv_record(meta)
+            elif sc_type.startswith("tobm_"):
                 scaling = sc_cfg.get("scaling", 1)
                 seed = sc_cfg.get("seed", 0)
                 accidents = sc_cfg.get("accidents", False)
@@ -244,7 +290,8 @@ def generate_batch(scenarios: List[Dict[str, Any]],
                         fps=hertz,
                         dpi=dpi,
                         create_gif=True,
-                        create_overview=True
+                        create_overview=True,
+                        show_hud=show_hud,
                     )
 
             results.append(record)
@@ -295,9 +342,15 @@ def main():
     )
     parser.add_argument(
         "--preset",
-        choices=["all", "deterministic", "tobm", "fast"],
-        default="all",
-        help="Preset scenario matrix: 'all' (10+ diverse scenarios), 'deterministic' (collisions only), 'tobm' (stochastic benchmarks), 'fast' (quick subset)."
+        choices=["parametric", "parametric_fast", "all", "deterministic", "tobm", "fast"],
+        default="parametric",
+        help="Preset scenario matrix: 'parametric' (all 27 = 9x3 scenarios), 'parametric_fast' (9 scenarios), 'all' (legacy 11), 'deterministic', 'tobm', 'fast'."
+    )
+    parser.add_argument(
+        "--bg-traffic",
+        choices=list(BG_TRAFFIC_LEVELS),
+        default="low",
+        help="Background traffic level for parametric scenarios ('none', 'low', 'medium'). Default: 'low'."
     )
     parser.add_argument(
         "--limit", "-l",
@@ -309,6 +362,16 @@ def main():
         "--render", "-r",
         action="store_true",
         help="Automatically render PNG frames, animated GIF, and overview collage for each scenario."
+    )
+    parser.add_argument(
+        "--no-hud",
+        action="store_true",
+        help="Hide top title bar and status badge when rendering visuals."
+    )
+    parser.add_argument(
+        "--verify-lean",
+        action="store_true",
+        help="Run formal Lean 4 temporal verification (`Lean_reasoner`) on parametric scenarios."
     )
     parser.add_argument(
         "--dpi",
@@ -330,20 +393,26 @@ def main():
     )
 
     args = parser.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s")
+    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s: %(message)s")
 
     # Filter preset
-    if args.preset == "deterministic":
+    if args.preset == "parametric":
+        scenarios = build_parametric_matrix(bg_traffic=args.bg_traffic)
+    elif args.preset == "parametric_fast":
+        scenarios = build_parametric_matrix(
+            archetypes=["red_light", "pedestrian_crosswalk", "no_turn_signal"],
+            bg_traffic=args.bg_traffic,
+        )
+    elif args.preset == "deterministic":
         scenarios = [s for s in SCENARIO_MATRIX if not s["type"].startswith("tobm_")]
     elif args.preset == "tobm":
         scenarios = [s for s in SCENARIO_MATRIX if s["type"].startswith("tobm_")]
     elif args.preset == "fast":
-        # Fast subset: 1 pedestrian, 1 t-bone, 1 rear-end, 1 tobm safe
         scenarios = [
-            SCENARIO_MATRIX[0],  # pedestrian standard
-            SCENARIO_MATRIX[2],  # t-bone balanced
-            SCENARIO_MATRIX[5],  # rear-end tailgating
-            SCENARIO_MATRIX[7],  # tobm t-crossing safe
+            SCENARIO_MATRIX[0],
+            SCENARIO_MATRIX[2],
+            SCENARIO_MATRIX[5],
+            SCENARIO_MATRIX[7],
         ]
     else:
         scenarios = SCENARIO_MATRIX
@@ -359,7 +428,9 @@ def main():
         output_base_dir=out_base_dir,
         csv_path=csv_file,
         render_visuals=args.render,
-        dpi=args.dpi
+        dpi=args.dpi,
+        show_hud=not args.no_hud,
+        verify_lean=args.verify_lean,
     )
 
     print_batch_summary(results, csv_file)

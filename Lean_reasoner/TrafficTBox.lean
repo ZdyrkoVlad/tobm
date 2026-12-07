@@ -21,10 +21,11 @@ namespace TrafficTBox
 /-- All known class names in the A.U.T.O. traffic ontology TBOX.
     Used for exhaustive type inheritance checking. -/
 def allKnownClasses : List String := [
-  -- L4 Core / L4 DE: Dynamic traffic participants
+  -- L4 Core / L4 DE: Dynamic traffic participants & vehicle parts
   "Vehicle",
   "Passenger_Car",
   "Two_Wheeler",
+  "Bicycle",
   "Motorcycle",
   "Truck",
   "Bus",
@@ -35,7 +36,11 @@ def allKnownClasses : List String := [
   "Moving_Dynamical_Object",
   "Dynamical_Object",
   "Traffic_Participant",
-  -- L1 Core / L1 DE: Road infrastructure
+  "Vehicle_Light",
+  "Brake_Light",
+  "Indicator_Light_Left",
+  "Indicator_Light_Right",
+  -- L1 Core / L1 DE: Road infrastructure & traffic signs
   "Road_Element",
   "Road",
   "Urban_Road",
@@ -43,15 +48,27 @@ def allKnownClasses : List String := [
   "Lane",
   "Driveable_Lane",
   "Non_Driveable_Lane",
+  "Bikeway_Lane",
+  "Divider_Lane",
   "Pedestrian_Way",
   "Walkway",
+  "Pedestrian_Crossing",
   "Crossing",
   "Intersection",
+  "Line_Marker",
+  "Wait_Line",
+  "Traffic_Sign",
+  "Light_Sign",
+  "Vehicle_Traffic_Light",
+  "Broken_Light_Sign",
   -- L6 DE: Communication / Signals
   "Signal",
   "Turn_Signal",
   "Left_Turn_Signal",
   "Right_Turn_Signal",
+  "Red_Light",
+  "Green_Light",
+  "Red_Amber_Light",
   -- Physics / Geometry
   "Geometry"
 ]
@@ -65,11 +82,16 @@ def allKnownClasses : List String := [
 def directParents : String → List String
   -- Vehicle subclasses
   | "Passenger_Car"          => ["Vehicle"]
+  | "Bicycle"                => ["Two_Wheeler"]
   | "Two_Wheeler"            => ["Vehicle"]
-  | "Motorcycle"             => ["Vehicle"]
+  | "Motorcycle"             => ["Two_Wheeler"]
   | "Truck"                  => ["Vehicle"]
   | "Bus"                    => ["Vehicle"]
   | "Parking_Vehicle"        => ["Vehicle"]
+  -- Vehicle lights
+  | "Brake_Light"            => ["Vehicle_Light"]
+  | "Indicator_Light_Left"   => ["Vehicle_Light"]
+  | "Indicator_Light_Right"  => ["Vehicle_Light"]
   -- VRU subclasses
   | "Pedestrian"             => ["Vulnerable_Road_User"]
   | "Bicyclist"              => ["Vulnerable_Road_User"]
@@ -84,15 +106,28 @@ def directParents : String → List String
   | "Road"                   => ["Road_Element"]
   | "Driveable_Lane"         => ["Lane"]
   | "Non_Driveable_Lane"     => ["Lane"]
+  | "Bikeway_Lane"           => ["Lane"]
+  | "Divider_Lane"           => ["Non_Driveable_Lane"]
   | "Lane"                   => ["Road_Element"]
   | "Walkway"                => ["Pedestrian_Way"]
+  | "Pedestrian_Crossing"    => ["Pedestrian_Way"]
   | "Crossing"               => ["Road_Element"]
   | "Intersection"           => ["Road_Element"]
   | "Pedestrian_Way"         => ["Road_Element"]
+  | "Wait_Line"              => ["Line_Marker"]
+  | "Line_Marker"            => ["Road_Element"]
+  -- Traffic signs & traffic lights
+  | "Vehicle_Traffic_Light"  => ["Light_Sign"]
+  | "Broken_Light_Sign"      => ["Light_Sign"]
+  | "Light_Sign"             => ["Traffic_Sign"]
+  | "Traffic_Sign"           => ["Road_Element"]
   -- Signal hierarchy
   | "Left_Turn_Signal"       => ["Turn_Signal"]
   | "Right_Turn_Signal"      => ["Turn_Signal"]
   | "Turn_Signal"            => ["Signal"]
+  | "Red_Light"              => ["Signal"]
+  | "Green_Light"            => ["Signal"]
+  | "Red_Amber_Light"        => ["Signal"]
   | _                        => []
 
 -- ====================================================================
@@ -157,5 +192,15 @@ def allSupertypes (className : String) : List String :=
 #guard isSubclassOf "Driveable_Lane" "Road_Element" == true
 -- Left_Turn_Signal ⊑ Signal (transitive: Turn_Signal → Signal)
 #guard isSubclassOf "Left_Turn_Signal" "Signal" == true
+-- Bicycle ⊑ Vehicle (transitive: Two_Wheeler → Vehicle)
+#guard isSubclassOf "Bicycle" "Vehicle" == true
+-- Pedestrian_Crossing ⊑ Road_Element (transitive: Pedestrian_Way → Road_Element)
+#guard isSubclassOf "Pedestrian_Crossing" "Road_Element" == true
+-- Vehicle_Traffic_Light ⊑ Traffic_Sign (transitive: Light_Sign → Traffic_Sign)
+#guard isSubclassOf "Vehicle_Traffic_Light" "Traffic_Sign" == true
+-- Red_Light ⊑ Signal
+#guard isSubclassOf "Red_Light" "Signal" == true
+-- Brake_Light ⊑ Vehicle_Light
+#guard isSubclassOf "Brake_Light" "Vehicle_Light" == true
 
 end TrafficTBox

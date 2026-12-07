@@ -53,6 +53,10 @@ def evalGlobally (T : Nat) (P : Nat → Bool) : Bool :=
 def evalEventually (T : Nat) (P : Nat → Bool) : Bool :=
   (List.range (T + 1)).any P
 
+/-- Eventually from step `t_start`: Predicate P holds at some time step `t` with `t_start ≤ t ≤ T`. -/
+def evalEventuallyFrom (T : Nat) (t_start : Nat) (P : Nat → Bool) : Bool :=
+  ((List.range (T + 1)).filter (fun t => t ≥ t_start)).any P
+
 /-- Next (X): Predicate P holds at step t + 1 (if within bounds 0..T). -/
 def evalNext (T : Nat) (t : Nat) (P : Nat → Bool) : Bool :=
   if t + 1 ≤ T then P (t + 1) else false
@@ -163,18 +167,246 @@ def rule_right_turn {α : Type} (m : TrafficModel α) (x l2 : α) : Bool :=
     intersects l2.
 -/
 def rule_lane_change_no_signal {α : Type} (m : TrafficModel α) (x l1 l2 : α) : Bool :=
+  let noLeftSignal (tau : Nat) : Bool :=
+    ! (m.all_individuals.any (fun s =>
+        m.has_rel "delivers_signal" x s tau &&
+        checkType m "Left_Turn_Signal" s tau))
   evalGlobally m.T (fun t =>
-    checkType m "Vehicle" x t &&
+    checkType m "Vehicle" x t && !checkType m "Parking_Vehicle" x t &&
     checkType m "Driveable_Lane" l1 t &&
-    checkType m "Driveable_Lane" l2 t
+    checkType m "Driveable_Lane" l2 t &&
+    m.has_rel "is_lane_left_of" l2 l1 t
   ) &&
   evalEventually m.T (fun t =>
     m.has_rel "sfWithin" x l1 t &&
+    noLeftSignal t &&
     evalNext m.T t (fun t_next =>
       evalUntil m.T t_next
-        (fun tau => ! (m.all_individuals.any (fun s =>
-            m.has_rel "delivers_signal" x s tau &&
-            checkType m "Left_Turn_Signal" s tau)))
-        (fun tau => m.has_rel "sfIntersects" x l2 tau)
+        noLeftSignal
+        (fun tau => m.has_rel "sfIntersects" x l2 tau && noLeftSignal tau)
+    )
+  )
+
+-- ====================================================================
+-- 5. Parametric Violation & Accident Rules (queries/05..11.tcq)
+-- ====================================================================
+
+/--
+  Rule 5: queries/05_priority_to_right.tcq
+  "Failure to yield to traffic from the right at an uncontrolled crossing"
+
+  Condition:
+  - Moving vehicles x and y approach an uncontrolled crossing (`Broken_Light_Sign`).
+  - Before x enters the crossing, y approaches in proximity from x's right (`is_right_of y x`).
+  - Subsequently, x enters the crossing while y is also in the crossing and within close range (`is_near`).
+-/
+def rule_priority_to_right {α : Type} (m : TrafficModel α) (x y : α) : Bool :=
+  evalGlobally m.T (fun t =>
+    checkType m "Vehicle" x t && !checkType m "Parking_Vehicle" x t &&
+    checkType m "Vehicle" y t && !checkType m "Parking_Vehicle" y t &&
+    m.all_individuals.any (fun bls => checkType m "Broken_Light_Sign" bls t)
+  ) &&
+  evalEventually m.T (fun t1 =>
+    m.has_rel "is_right_of" y x t1 &&
+    m.has_rel "is_in_proximity" x y t1 &&
+    m.all_individuals.any (fun c =>
+      checkType m "Crossing" c t1 &&
+      !m.has_rel "sfIntersects" x c t1 &&
+      evalEventuallyFrom m.T (t1 + 1) (fun t2 =>
+        m.has_rel "sfIntersects" x c t2 &&
+        m.has_rel "sfIntersects" y c t2 &&
+        m.has_rel "is_near" x y t2
+      )
+    )
+  )
+
+/--
+  Rule 6: queries/06_left_turn_across_path.tcq
+  "Left turn across oncoming straight vehicle's path (LTAP)"
+
+  Condition:
+  - Moving vehicles x and y approach a crossing from opposite directions (`is_in_front_of` each other).
+  - Vehicle x signals a left turn before entering the crossing.
+  - Subsequently, x enters the crossing across oncoming y's path (`is_near x y`).
+-/
+def rule_left_turn_across_path {α : Type} (m : TrafficModel α) (x y : α) : Bool :=
+  evalGlobally m.T (fun t =>
+    checkType m "Vehicle" x t && !checkType m "Parking_Vehicle" x t &&
+    checkType m "Vehicle" y t && !checkType m "Parking_Vehicle" y t
+  ) &&
+  evalEventually m.T (fun t1 =>
+    m.has_rel "is_in_front_of" y x t1 &&
+    m.has_rel "is_in_front_of" x y t1 &&
+    m.all_individuals.any (fun s =>
+      m.has_rel "delivers_signal" x s t1 &&
+      checkType m "Left_Turn_Signal" s t1
+    ) &&
+    m.all_individuals.any (fun c =>
+      checkType m "Crossing" c t1 &&
+      !m.has_rel "sfIntersects" x c t1 &&
+      evalEventuallyFrom m.T (t1 + 1) (fun t2 =>
+        m.has_rel "sfIntersects" x c t2 &&
+        m.has_rel "sfIntersects" y c t2 &&
+        m.has_rel "is_near" x y t2
+      )
+    )
+  )
+
+/--
+  Rule 7: queries/07_crosswalk_no_yield.tcq
+  "Failure to yield to a vulnerable road user on a pedestrian crosswalk"
+
+  Condition:
+  - Moving vehicle x (car or bicycle) approaches pedestrian crosswalk cw while VRU v is already on cw.
+  - Subsequently, x enters cw while v is still on cw and within close range (`is_near x v`).
+-/
+def rule_crosswalk_no_yield {α : Type} (m : TrafficModel α) (x v : α) : Bool :=
+  evalGlobally m.T (fun t =>
+    checkType m "Vehicle" x t && !checkType m "Parking_Vehicle" x t &&
+    checkType m "Vulnerable_Road_User" v t
+  ) &&
+  evalEventually m.T (fun t1 =>
+    m.has_rel "is_in_proximity" x v t1 &&
+    m.all_individuals.any (fun cw =>
+      checkType m "Pedestrian_Crossing" cw t1 &&
+      m.has_rel "sfIntersects" v cw t1 &&
+      !m.has_rel "sfIntersects" x cw t1 &&
+      evalEventuallyFrom m.T (t1 + 1) (fun t2 =>
+        m.has_rel "sfIntersects" v cw t2 &&
+        m.has_rel "sfIntersects" x cw t2 &&
+        m.has_rel "is_near" x v t2
+      )
+    )
+  )
+
+/--
+  Rule 8: queries/08_turning_across_bike_lane.tcq
+  "Right-turning car cutting across a straight-riding bicycle in a bike lane"
+
+  Condition:
+  - Passenger car x approaches bikeway lane bl while bicycle b is riding in bl.
+  - Subsequently, x enters bl across b's path (`is_near x b`).
+-/
+def rule_turning_across_bike_lane {α : Type} (m : TrafficModel α) (x b : α) : Bool :=
+  evalGlobally m.T (fun t =>
+    checkType m "Passenger_Car" x t &&
+    checkType m "Bicycle" b t
+  ) &&
+  evalEventually m.T (fun t1 =>
+    m.has_rel "is_in_proximity" x b t1 &&
+    m.all_individuals.any (fun bl =>
+      checkType m "Bikeway_Lane" bl t1 &&
+      m.has_rel "sfIntersects" b bl t1 &&
+      !m.has_rel "sfIntersects" x bl t1 &&
+      evalEventuallyFrom m.T (t1 + 1) (fun t2 =>
+        m.has_rel "sfIntersects" b bl t2 &&
+        m.has_rel "sfIntersects" x bl t2 &&
+        m.has_rel "is_near" x b t2
+      )
+    )
+  )
+
+/--
+  Rule 9: queries/09_red_light_violation.tcq
+  "Entering a signalized crossing across a wait line on a red traffic light"
+
+  Condition:
+  - Vehicle x approaches on a driveable lane signed by traffic light tl while tl shows Red_Light.
+  - Subsequently, x crosses the Wait_Line and enters the Crossing while tl still shows Red_Light.
+-/
+def rule_red_light_violation {α : Type} (m : TrafficModel α) (x tl : α) : Bool :=
+  evalGlobally m.T (fun t =>
+    checkType m "Vehicle" x t && !checkType m "Parking_Vehicle" x t &&
+    checkType m "Vehicle_Traffic_Light" tl t
+  ) &&
+  evalEventually m.T (fun t1 =>
+    m.all_individuals.any (fun l =>
+      checkType m "Driveable_Lane" l t1 &&
+      m.has_rel "sfIntersects" x l t1 &&
+      m.has_rel "is_signed_by" l tl t1
+    ) &&
+    m.all_individuals.any (fun r =>
+      checkType m "Red_Light" r t1 &&
+      m.has_rel "delivers_signal" tl r t1
+    ) &&
+    m.all_individuals.any (fun c =>
+      checkType m "Crossing" c t1 &&
+      !m.has_rel "sfIntersects" x c t1 &&
+      evalEventuallyFrom m.T (t1 + 1) (fun t2 =>
+        m.all_individuals.any (fun wl =>
+          checkType m "Wait_Line" wl t2 &&
+          m.has_rel "sfIntersects" x wl t2
+        ) &&
+        evalEventuallyFrom m.T t2 (fun t3 =>
+          m.has_rel "sfIntersects" x c t3 &&
+          m.all_individuals.any (fun r =>
+            checkType m "Red_Light" r t3 &&
+            m.has_rel "delivers_signal" tl r t3
+          )
+        )
+      )
+    )
+  )
+
+/--
+  Rule 10: queries/10_wrong_way_overtaking.tcq
+  "Unsafe overtaking into oncoming traffic lane"
+
+  Condition:
+  - Moving vehicle x in right lane l1 faces oncoming vehicle y in left oncoming lane l2 (`is_lane_left_of l2 l1`).
+  - Subsequently, x crosses into oncoming lane l2 while y occupies l2 at close range (`is_near x y`).
+-/
+def rule_wrong_way_overtaking {α : Type} (m : TrafficModel α) (x y : α) : Bool :=
+  evalGlobally m.T (fun t =>
+    checkType m "Vehicle" x t && !checkType m "Parking_Vehicle" x t &&
+    checkType m "Vehicle" y t && !checkType m "Parking_Vehicle" y t
+  ) &&
+  evalEventually m.T (fun t1 =>
+    m.all_individuals.any (fun l1 =>
+      m.all_individuals.any (fun l2 =>
+        checkType m "Driveable_Lane" l1 t1 &&
+        checkType m "Driveable_Lane" l2 t1 &&
+        m.has_rel "is_lane_left_of" l2 l1 t1 &&
+        m.has_rel "sfIntersects" x l1 t1 &&
+        !m.has_rel "sfIntersects" x l2 t1 &&
+        m.has_rel "sfIntersects" y l2 t1 &&
+        evalEventuallyFrom m.T (t1 + 1) (fun t2 =>
+          m.has_rel "is_in_front_of" y x t2 &&
+          m.has_rel "is_in_front_of" x y t2 &&
+          m.has_rel "sfIntersects" x l2 t2 &&
+          m.has_rel "sfIntersects" y l2 t2 &&
+          m.has_rel "is_near" x y t2
+        )
+      )
+    )
+  )
+
+/--
+  Rule 11: queries/11_unsafe_following_rear_end.tcq
+  "Tailgating / unsafe following distance behind a braking lead vehicle"
+
+  Condition:
+  - Moving vehicle x follows lead vehicle y in the same driveable lane (`is_in_front_of y x` and `is_behind x y`).
+  - At the same or a later step, y activates its Brake_Light while x fails to keep safe distance (`is_near x y`).
+-/
+def rule_unsafe_following_rear_end {α : Type} (m : TrafficModel α) (x y : α) : Bool :=
+  evalGlobally m.T (fun t =>
+    checkType m "Vehicle" x t && !checkType m "Parking_Vehicle" x t &&
+    checkType m "Vehicle" y t && !checkType m "Parking_Vehicle" y t
+  ) &&
+  evalEventually m.T (fun t1 =>
+    m.has_rel "is_in_front_of" y x t1 &&
+    m.has_rel "is_behind" x y t1 &&
+    m.all_individuals.any (fun l =>
+      checkType m "Driveable_Lane" l t1 &&
+      m.has_rel "sfWithin" x l t1 &&
+      m.has_rel "sfWithin" y l t1
+    ) &&
+    evalEventuallyFrom m.T t1 (fun t2 =>
+      m.all_individuals.any (fun bl =>
+        checkType m "Brake_Light" bl t2 &&
+        m.has_rel "has_part" y bl t2
+      ) &&
+      m.has_rel "is_near" x y t2
     )
   )

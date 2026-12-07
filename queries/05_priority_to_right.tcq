@@ -1,0 +1,19 @@
+# Failure to yield to traffic from the right at an uncontrolled crossing
+
+PREFIX l1c: <http://purl.org/auto/l1_core#>
+PREFIX l1d: <http://purl.org/auto/l1_de#>
+PREFIX l4c: <http://purl.org/auto/l4_core#>
+PREFIX phy: <http://purl.org/auto/physics#>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+
+G (l4c:Vehicle(?x) ^ l4c:Vehicle(?y) ^ l1d:Broken_Light_Sign(bls))
+	&
+F
+(
+	(phy:is_right_of(?y,?x) ^ phy:is_in_proximity(?x,?y) ^ l1c:Crossing(c) ^ !geo:sfIntersects(?x,c))
+		&
+	X[!] F
+	(
+		geo:sfIntersects(?x,c) ^ geo:sfIntersects(?y,c) ^ phy:is_near(?x,?y)
+	)
+)

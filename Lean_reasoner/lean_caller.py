@@ -55,6 +55,13 @@ RULE_FUNCTIONS: Dict[str, Tuple[str, List[str]]] = {
     "02_passing_parking_vehicles": ("rule_passing_parking_vehicles", ["x", "y"]),
     "03_right_turn": ("rule_right_turn", ["x", "l2"]),
     "04_lane_change_no_signal": ("rule_lane_change_no_signal", ["x", "l1", "l2"]),
+    "05_priority_to_right": ("rule_priority_to_right", ["x", "y"]),
+    "06_left_turn_across_path": ("rule_left_turn_across_path", ["x", "y"]),
+    "07_crosswalk_no_yield": ("rule_crosswalk_no_yield", ["x", "v"]),
+    "08_turning_across_bike_lane": ("rule_turning_across_bike_lane", ["x", "b"]),
+    "09_red_light_violation": ("rule_red_light_violation", ["x", "tl"]),
+    "10_wrong_way_overtaking": ("rule_wrong_way_overtaking", ["x", "y"]),
+    "11_unsafe_following_rear_end": ("rule_unsafe_following_rear_end", ["x", "y"]),
 }
 
 
@@ -82,7 +89,20 @@ class LeanCaller:
         return os.path.dirname(__file__)
 
     def _find_lean(self) -> str:
-        """Find the lean executable."""
+        """Find the lean executable (preferring the pinned toolchain binary directly)."""
+        toolchain_file = os.path.join(self.lean_reasoner_dir, "lean-toolchain")
+        if os.path.exists(toolchain_file):
+            try:
+                with open(toolchain_file, "r", encoding="utf-8") as f:
+                    tc = f.read().strip()
+                # Convert e.g. "leanprover/lean4:v4.34.0" -> "leanprover--lean4---v4.34.0"
+                tc_dir = tc.replace("/", "--").replace(":", "---")
+                direct_bin = os.path.expanduser(f"~/.elan/toolchains/{tc_dir}/bin/lean")
+                if os.path.exists(direct_bin):
+                    return direct_bin
+            except OSError:
+                pass
+
         candidates = [
             os.path.expanduser("~/.elan/bin/lean"),
             "/usr/local/bin/lean",
@@ -160,26 +180,38 @@ class LeanCaller:
 
         func_name, param_names = RULE_FUNCTIONS[rule_key]
 
-        # Collect all individuals that appear in the scenario data for these candidates
-        # This includes related individuals (for existential quantifiers)
-        relevant_inds = set(candidate_inds)
+        # Collect all individuals needed to evaluate existential quantifiers around candidates:
+        # 1) Direct 1-hop neighbors of candidate individuals across all frames
+        # 2) Structural/sign/signal 2-hop neighbors (adjacent lanes, lane signs, light signals)
+        # 3) Standalone traffic signs (e.g. Broken_Light_Sign at an uncontrolled crossing)
+        hop0 = set(candidate_inds)
+        hop1 = set(hop0)
         for frame in scenario.frames:
             for subj, prop, obj in frame.relations:
-                if subj in relevant_inds or obj in relevant_inds:
+                if subj in hop0 or obj in hop0:
+                    hop1.add(subj)
+                    hop1.add(obj)
+
+        structural_props = {
+            "is_signed_by", "applies_to", "is_lane_left_of", "is_lane_right_of",
+            "delivers_signal", "has_part",
+        }
+        relevant_inds = set(hop1)
+        for frame in scenario.frames:
+            for subj, prop, obj in frame.relations:
+                if prop in structural_props and (subj in hop1 or obj in hop1):
                     relevant_inds.add(subj)
                     relevant_inds.add(obj)
-            for ind in frame.types:
-                if ind in relevant_inds:
-                    pass  # already included
-                # Include individuals that share relations with candidates
-        for frame in scenario.frames:
-            for ind in list(frame.types.keys()):
-                if ind in candidate_inds:
+            for ind, types in frame.types.items():
+                if "Broken_Light_Sign" in types or "Crossing" in types:
                     relevant_inds.add(ind)
 
-        # Filter out geometry-only individuals
-        relevant_inds = {i for i in relevant_inds
-                        if not re.match(r"^geometry\d*$", i.lower())}
+        # Filter out geometry-only, reified distance, and irrelevant sidewalk individuals
+        relevant_inds = {
+            i for i in relevant_inds
+            if not re.match(r"^(geometry|has_distance_to)[_0-9]*$", i.lower())
+            and (i in hop0 or "Walkway" not in scenario.get_all_types_of(i))
+        }
         relevant_inds_sorted = sorted(relevant_inds)
 
         # Build Lean name mapping
@@ -197,6 +229,18 @@ class LeanCaller:
 
         # T value
         T_val = max(0, scenario.total_steps - 1)
+        total_steps = max(1, scenario.total_steps)
+
+        def _encode_time_expr(t_set: Set[int]) -> str:
+            t_sorted = sorted(t_set)
+            if len(t_sorted) >= total_steps:
+                return "true"
+            if len(t_sorted) >= 3 and len(t_sorted) == (t_sorted[-1] - t_sorted[0] + 1):
+                if t_sorted[0] == 0:
+                    return f"decide (t ≤ {t_sorted[-1]})"
+                return f"decide ({t_sorted[0]} ≤ t ∧ t ≤ {t_sorted[-1]})"
+            elems = ", ".join(str(x) for x in t_sorted)
+            return f"[{elems}].elem t"
 
         lines: List[str] = []
 
@@ -214,7 +258,7 @@ class LeanCaller:
         lines.append("  deriving DecidableEq, Repr, Inhabited")
         lines.append("")
 
-        # Build TrafficModel
+        # Build TrafficModel (matching on class/individual & relation triples ONLY, avoiding Nat literal bloat)
         lines.append("def scenario : TrafficModel Ind where")
         lines.append(f"  T := {T_val}")
         lines.append("  all_individuals := [")
@@ -223,30 +267,39 @@ class LeanCaller:
         lines.append("  ]")
 
         # has_type (direct types only — TBOX handles inheritance)
-        lines.append("  has_type c i t := match c, i, t with")
-        type_entries: Set[Tuple[str, str, int]] = set()
+        lines.append("  has_type c i t := match c, i with")
+        type_frames: Dict[Tuple[str, str], Set[int]] = {}
         for t_idx, frame in enumerate(scenario.frames):
             for raw in relevant_inds_sorted:
-                if raw in frame.types:
+                if raw in frame.types and raw in ind_map:
                     for type_name in frame.types[raw]:
-                        if raw in ind_map:
-                            type_entries.add((type_name, ind_map[raw], t_idx))
+                        if type_name == "Geometry":
+                            continue
+                        key = (type_name, ind_map[raw])
+                        if key not in type_frames:
+                            type_frames[key] = set()
+                        type_frames[key].add(t_idx)
 
-        for type_name, ind_clean, t_idx in sorted(type_entries):
-            lines.append(f'    | "{type_name}", Ind.{ind_clean}, {t_idx} => true')
-        lines.append("    | _, _, _ => false")
+        for (type_name, ind_clean) in sorted(type_frames.keys()):
+            expr = _encode_time_expr(type_frames[(type_name, ind_clean)])
+            lines.append(f'    | "{type_name}", Ind.{ind_clean} => {expr}')
+        lines.append("    | _, _ => false")
 
         # has_rel
-        lines.append("  has_rel rel s o t := match rel, s, o, t with")
-        rel_entries: Set[Tuple[str, str, str, int]] = set()
+        lines.append("  has_rel rel s o t := match rel, s, o with")
+        rel_frames: Dict[Tuple[str, str, str], Set[int]] = {}
         for t_idx, frame in enumerate(scenario.frames):
             for subj, prop, obj in frame.relations:
                 if subj in ind_map and obj in ind_map:
-                    rel_entries.add((prop, ind_map[subj], ind_map[obj], t_idx))
+                    key = (prop, ind_map[subj], ind_map[obj])
+                    if key not in rel_frames:
+                        rel_frames[key] = set()
+                    rel_frames[key].add(t_idx)
 
-        for prop, s_clean, o_clean, t_idx in sorted(rel_entries):
-            lines.append(f'    | "{prop}", Ind.{s_clean}, Ind.{o_clean}, {t_idx} => true')
-        lines.append("    | _, _, _, _ => false")
+        for (prop, s_clean, o_clean) in sorted(rel_frames.keys()):
+            expr = _encode_time_expr(rel_frames[(prop, s_clean, o_clean)])
+            lines.append(f'    | "{prop}", Ind.{s_clean}, Ind.{o_clean} => {expr}')
+        lines.append("    | _, _, _ => false")
         lines.append("")
 
         # Main: evaluate the rule
@@ -282,6 +335,7 @@ class LeanCaller:
             start = time.time()
             proc = subprocess.run(
                 [self.lean_bin, "--run", tmp_file],
+                cwd=self.lean_reasoner_dir,
                 capture_output=True,
                 text=True,
                 env=self._get_env(),

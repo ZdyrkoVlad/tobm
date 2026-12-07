@@ -85,11 +85,15 @@ class ScenarioData:
 # Default traffic ontology subclass axioms (must match TrafficTBox.lean)
 DEFAULT_SUBCLASS_AXIOMS: List[Tuple[str, str]] = [
     ("Passenger_Car", "Vehicle"),
+    ("Bicycle", "Two_Wheeler"),
     ("Two_Wheeler", "Vehicle"),
-    ("Motorcycle", "Vehicle"),
+    ("Motorcycle", "Two_Wheeler"),
     ("Truck", "Vehicle"),
     ("Bus", "Vehicle"),
     ("Parking_Vehicle", "Vehicle"),
+    ("Brake_Light", "Vehicle_Light"),
+    ("Indicator_Light_Left", "Vehicle_Light"),
+    ("Indicator_Light_Right", "Vehicle_Light"),
     ("Pedestrian", "Vulnerable_Road_User"),
     ("Bicyclist", "Vulnerable_Road_User"),
     ("Vehicle", "Traffic_Participant"),
@@ -103,14 +107,26 @@ DEFAULT_SUBCLASS_AXIOMS: List[Tuple[str, str]] = [
     ("Road", "Road_Element"),
     ("Driveable_Lane", "Lane"),
     ("Non_Driveable_Lane", "Lane"),
+    ("Bikeway_Lane", "Lane"),
+    ("Divider_Lane", "Non_Driveable_Lane"),
     ("Lane", "Road_Element"),
     ("Walkway", "Pedestrian_Way"),
+    ("Pedestrian_Crossing", "Pedestrian_Way"),
     ("Crossing", "Road_Element"),
     ("Intersection", "Road_Element"),
     ("Pedestrian_Way", "Road_Element"),
+    ("Wait_Line", "Line_Marker"),
+    ("Line_Marker", "Road_Element"),
+    ("Vehicle_Traffic_Light", "Light_Sign"),
+    ("Broken_Light_Sign", "Light_Sign"),
+    ("Light_Sign", "Traffic_Sign"),
+    ("Traffic_Sign", "Road_Element"),
     ("Left_Turn_Signal", "Turn_Signal"),
     ("Right_Turn_Signal", "Turn_Signal"),
     ("Turn_Signal", "Signal"),
+    ("Red_Light", "Signal"),
+    ("Green_Light", "Signal"),
+    ("Red_Amber_Light", "Signal"),
 ]
 
 
@@ -141,6 +157,13 @@ RULE_PARAM_TYPES: Dict[str, List[Tuple[str, str]]] = {
     "02_passing_parking_vehicles": [("x", "Vehicle"), ("y", "Parking_Vehicle")],
     "03_right_turn": [("x", "Vehicle"), ("l2", "Driveable_Lane")],
     "04_lane_change_no_signal": [("x", "Vehicle"), ("l1", "Driveable_Lane"), ("l2", "Driveable_Lane")],
+    "05_priority_to_right": [("x", "Vehicle"), ("y", "Vehicle")],
+    "06_left_turn_across_path": [("x", "Vehicle"), ("y", "Vehicle")],
+    "07_crosswalk_no_yield": [("x", "Vehicle"), ("v", "Vulnerable_Road_User")],
+    "08_turning_across_bike_lane": [("x", "Passenger_Car"), ("b", "Bicycle")],
+    "09_red_light_violation": [("x", "Vehicle"), ("tl", "Vehicle_Traffic_Light")],
+    "10_wrong_way_overtaking": [("x", "Vehicle"), ("y", "Vehicle")],
+    "11_unsafe_following_rear_end": [("x", "Vehicle"), ("y", "Vehicle")],
 }
 
 
@@ -152,6 +175,18 @@ def _ind_matches_type(ind: str, required_type: str, scenario: ScenarioData) -> b
         if _is_subclass_of(t, required_type, axioms):
             return True
     return False
+
+
+# Rules where Vehicle parameters must exclude static Parking_Vehicle individuals
+_MOVING_VEHICLE_RULES = {
+    "04_lane_change_no_signal",
+    "05_priority_to_right",
+    "06_left_turn_across_path",
+    "07_crosswalk_no_yield",
+    "09_red_light_violation",
+    "10_wrong_way_overtaking",
+    "11_unsafe_following_rear_end",
+}
 
 
 def get_candidates(scenario: ScenarioData, rule_name: str) -> List[List[str]]:
@@ -174,26 +209,103 @@ def get_candidates(scenario: ScenarioData, rule_name: str) -> List[List[str]]:
     params = RULE_PARAM_TYPES[rule_key]
     all_inds = sorted(scenario.all_individuals)
 
-    # Filter out geometry individuals
-    all_inds = [i for i in all_inds if not re.match(r"^geometry\d*$", i.lower())]
+    # Filter out geometry and reified distance helper individuals
+    all_inds = [
+        i for i in all_inds
+        if not re.match(r"^(geometry|has_distance_to)[_0-9]*$", i.lower())
+    ]
 
     # Build candidate pools per parameter
     pools: List[List[str]] = []
     for param_name, required_type in params:
-        pool = [ind for ind in all_inds
-                if _ind_matches_type(ind, required_type, scenario)]
+        pool = []
+        for ind in all_inds:
+            if not _ind_matches_type(ind, required_type, scenario):
+                continue
+            if (rule_key in _MOVING_VEHICLE_RULES
+                    and required_type == "Vehicle"
+                    and _ind_matches_type(ind, "Parking_Vehicle", scenario)):
+                continue
+            pool.append(ind)
         pools.append(pool)
 
     # Generate cartesian product (with uniqueness constraints)
     if len(params) == 2:
-        return [[a, b] for a in pools[0] for b in pools[1] if a != b]
+        raw_tuples = [[a, b] for a in pools[0] for b in pools[1] if a != b]
     elif len(params) == 3:
-        return [[a, b, c] for a in pools[0] for b in pools[1] for c in pools[2]
-                if a != b and a != c and b != c]
+        raw_tuples = [[a, b, c] for a in pools[0] for b in pools[1] for c in pools[2]
+                      if a != b and a != c and b != c]
     elif len(params) == 1:
-        return [[a] for a in pools[0]]
+        raw_tuples = [[a] for a in pools[0]]
     else:
         return []
+
+    if not raw_tuples:
+        return []
+
+    # Necessary relational pre-filtering across frames (sound pruning: never drops true matches)
+    ever_rel: Dict[str, Set[Tuple[str, str]]] = {}
+    for frame in scenario.frames:
+        for subj, prop, obj in frame.relations:
+            if prop not in ever_rel:
+                ever_rel[prop] = set()
+            ever_rel[prop].add((subj, obj))
+
+    def has_ever(prop: str, s: str, o: str) -> bool:
+        return (s, o) in ever_rel.get(prop, set())
+
+    filtered: List[List[str]] = []
+    for tup in raw_tuples:
+        if rule_key == "01_intersecting_vru":
+            x, v = tup
+            if not (has_ever("is_in_proximity", x, v) and has_ever("has_intersecting_path", x, v)):
+                continue
+        elif rule_key == "02_passing_parking_vehicles":
+            x, y = tup
+            if not (has_ever("is_in_front_of", y, x) and has_ever("is_behind", y, x)):
+                continue
+        elif rule_key == "03_right_turn":
+            x, l2 = tup
+            if not has_ever("sfIntersects", x, l2):
+                continue
+        elif rule_key == "04_lane_change_no_signal":
+            x, l1, l2 = tup
+            if not (has_ever("is_lane_left_of", l2, l1)
+                    and has_ever("sfWithin", x, l1)
+                    and has_ever("sfIntersects", x, l2)):
+                continue
+        elif rule_key == "05_priority_to_right":
+            x, y = tup
+            if not (has_ever("is_right_of", y, x) and has_ever("is_near", x, y)):
+                continue
+        elif rule_key in ("06_left_turn_across_path", "10_wrong_way_overtaking"):
+            x, y = tup
+            if not (has_ever("is_in_front_of", y, x) and has_ever("is_near", x, y)):
+                continue
+        elif rule_key in ("07_crosswalk_no_yield", "08_turning_across_bike_lane"):
+            x, v = tup
+            if not (has_ever("is_in_proximity", x, v) and has_ever("is_near", x, v)):
+                continue
+        elif rule_key == "09_red_light_violation":
+            x, tl = tup
+            signed_lanes = [l for (l, t_sign) in ever_rel.get("is_signed_by", set()) if t_sign == tl]
+            if not any(has_ever("sfIntersects", x, l) for l in signed_lanes):
+                continue
+            red_sigs = [
+                sig for (t_sign, sig) in ever_rel.get("delivers_signal", set())
+                if t_sign == tl and _ind_matches_type(sig, "Red_Light", scenario)
+            ]
+            if not red_sigs:
+                continue
+        elif rule_key == "11_unsafe_following_rear_end":
+            x, y = tup
+            if not (has_ever("is_in_front_of", y, x)
+                    and has_ever("is_behind", x, y)
+                    and has_ever("is_near", x, y)):
+                continue
+        filtered.append(tup)
+
+    return filtered
 
 
 # =====================================================================
@@ -203,8 +315,15 @@ def get_candidates(scenario: ScenarioData, rule_name: str) -> List[List[str]]:
 class ABoxExtractor:
     """Extracts ABox data from OWL files frame-by-frame."""
 
-    # Properties to skip in Lean (geometry, metadata)
-    SKIP_PROPERTIES = {"hasGeometry", "asWKT", "label"}
+    # Properties to skip in Lean (geometry, reified distances, unused dense spatial relations)
+    SKIP_PROPERTIES = {
+        "hasGeometry", "asWKT", "label",
+        "sfDisjoint", "ehDisjoint", "rcc8dc",
+        "sfTouches", "sfContains", "sfOverlaps", "sfCrosses", "sfEquals",
+        "rcc8ec", "rcc8po", "rcc8tpp", "rcc8ntpp", "rcc8tppi", "rcc8ntppi", "rcc8eq",
+        "is_properly_left_of", "is_properly_right_of", "is_left_of", "has_small_distance",
+        "distance_from", "distance_to", "has_distance",
+    }
 
     def __init__(self):
         self.owl_parser = OWLParser()
@@ -251,6 +370,8 @@ class ABoxExtractor:
                 frame.types[ind_name].add(clean_class)
 
             for subj, prop, obj in step.property_assertions:
+                if subj == obj:
+                    continue
                 clean_prop = sanitize_lean_name(prop)
                 if clean_prop.lower() in {p.lower() for p in self.SKIP_PROPERTIES}:
                     continue
@@ -258,6 +379,12 @@ class ABoxExtractor:
                 all_individuals.add(obj)
                 all_properties.add(clean_prop)
                 frame.relations.add((subj, clean_prop, obj))
+                if clean_prop == "is_lane_left_of":
+                    all_properties.add("is_lane_right_of")
+                    frame.relations.add((obj, "is_lane_right_of", subj))
+                elif clean_prop == "is_lane_right_of":
+                    all_properties.add("is_lane_left_of")
+                    frame.relations.add((obj, "is_lane_left_of", subj))
 
             frames.append(frame)
 

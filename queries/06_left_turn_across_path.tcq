@@ -1,0 +1,20 @@
+# Left turn across oncoming straight vehicle path (LTAP)
+
+PREFIX l1c: <http://purl.org/auto/l1_core#>
+PREFIX l4c: <http://purl.org/auto/l4_core#>
+PREFIX l6d: <http://purl.org/auto/l6_de#>
+PREFIX com: <http://purl.org/auto/communication#>
+PREFIX phy: <http://purl.org/auto/physics#>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+
+G (l4c:Vehicle(?x) ^ l4c:Vehicle(?y))
+	&
+F
+(
+	(phy:is_in_front_of(?y,?x) ^ phy:is_in_front_of(?x,?y) ^ com:delivers_signal(?x,s) ^ l6d:Left_Turn_Signal(s) ^ l1c:Crossing(c) ^ !geo:sfIntersects(?x,c))
+		&
+	X[!] F
+	(
+		geo:sfIntersects(?x,c) ^ geo:sfIntersects(?y,c) ^ phy:is_near(?x,?y)
+	)
+)

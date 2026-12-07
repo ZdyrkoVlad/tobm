@@ -1,0 +1,19 @@
+# Tailgating / unsafe following distance behind a braking lead vehicle
+
+PREFIX l1c: <http://purl.org/auto/l1_core#>
+PREFIX l4c: <http://purl.org/auto/l4_core#>
+PREFIX l4d: <http://purl.org/auto/l4_de#>
+PREFIX phy: <http://purl.org/auto/physics#>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+
+G (l4c:Vehicle(?x) ^ l4c:Vehicle(?y))
+	&
+F
+(
+	(phy:is_in_front_of(?y,?x) ^ phy:is_behind(?x,?y) ^ l1c:Driveable_Lane(l) ^ geo:sfWithin(?x,l) ^ geo:sfWithin(?y,l))
+		&
+	F
+	(
+		l4d:Brake_Light(bl) ^ phy:has_part(?y,bl) ^ phy:is_near(?x,?y)
+	)
+)

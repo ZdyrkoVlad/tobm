@@ -7,16 +7,16 @@ PREFIX l6d: <http://purl.org/auto/l6_de#>
 PREFIX com: <http://purl.org/auto/communication#>
 PREFIX geo: <http://www.opengis.net/ont/geosparql#>
 
-G (l4c:Vehicle(?x) ^ l1c:Driveable_Lane(?l1) ^ l1c:Driveable_Lane(?l2))
+G (l4c:Vehicle(?x) ^ l1c:Driveable_Lane(?l1) ^ l1c:Driveable_Lane(?l2) ^ l1d:is_lane_left_of(?l2, ?l1))
 	&
 F
 (
-	(geo:sfWithin(?x,?l1))
+	(geo:sfWithin(?x,?l1) ^ !(com:delivers_signal(?x,s) ^ l6d:Left_Turn_Signal(s)))
 		&
 	X[!]
 	(
 		(!(com:delivers_signal(?x,s) ^ l6d:Left_Turn_Signal(s)))
 			U
-		(geo:sfIntersects(?x,?l2))
+		(geo:sfIntersects(?x,?l2) ^ !(com:delivers_signal(?x,s) ^ l6d:Left_Turn_Signal(s)))
 	)
 )

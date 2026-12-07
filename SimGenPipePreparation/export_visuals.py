@@ -13,11 +13,12 @@ Outputs:
 
 import os
 import sys
+import json
 import math
 import argparse
 import logging
 from pathlib import Path
-from typing import List, Tuple, Optional
+from typing import List, Tuple, Optional, Set, Dict, Any
 
 # Headless matplotlib configuration (must precede pyplot import)
 import matplotlib
@@ -82,6 +83,7 @@ REFERENCE_OUTPUT_WIDTH_IN = 12.0
 HUD_COLORS = {
     "title": "#2D3748",
     "normal": "#38A169",
+    "violation": "#DD6B20",
     "accident": "#E53E3E",
 }
 
@@ -193,6 +195,96 @@ def draw_crosswalk(ax, shape):
         strip_number += 1
 
 
+def _draw_traffic_light(ax, entity, shape, points):
+    """
+    Draws traffic light state clearly:
+      - Broken_Light_Sign: gray box with a bold '×'
+      - Red_Light: bright red light head
+      - Green_Light: bright green light head
+      - Red_Amber_Light: amber light head
+    """
+    cx, cy = shape.centroid.x, shape.centroid.y
+    if _has_class(entity, "Broken_Light_Sign"):
+        ax.fill(*points, facecolor="#718096", edgecolor="#1A202C", linewidth=2.0, alpha=0.92, zorder=8)
+        ax.text(cx, cy, "×", color="white", fontsize=14, fontweight="bold", ha="center", va="center", zorder=9)
+        return
+
+    signals = getattr(entity, "delivers_signal", []) or []
+    fill_color = "#A0AEC0"
+    for sig in signals:
+        if _has_class(sig, "Red_Light"):
+            fill_color = "#E53E3E"
+            break
+        if _has_class(sig, "Green_Light"):
+            fill_color = "#2ECC71"
+            break
+        if _has_class(sig, "Red_Amber_Light"):
+            fill_color = "#ED8936"
+            break
+
+    ax.fill(*points, facecolor=fill_color, edgecolor="#1A202C", linewidth=2.2, alpha=0.95, zorder=8)
+    ax.plot(cx, cy, "o", color=fill_color, mec="white", markersize=11, mew=1.2, alpha=0.95, zorder=9)
+
+
+def _draw_vehicle_lights(ax, entity, shape, frame_idx: int):
+    """
+    Draws orange turn-signal blinkers and red rear brake lights on vehicles when active.
+    """
+    yaw = getattr(entity, "has_yaw", None)
+    if yaw is None:
+        return
+
+    signals = getattr(entity, "delivers_signal", []) or []
+    parts = getattr(entity, "has_part", []) or []
+
+    has_left = any(_has_class(s, "Left_Turn_Signal") for s in signals)
+    has_right = any(_has_class(s, "Right_Turn_Signal") for s in signals)
+    accel = getattr(entity, "has_acceleration", None)
+    has_brake = any(_has_class(p, "Brake_Light") for p in parts) or (
+        isinstance(accel, (int, float)) and accel < -0.5 and _has_class(entity, "Passenger_Car")
+    )
+
+    if not (has_left or has_right or has_brake):
+        return
+
+    cx, cy = shape.centroid.x, shape.centroid.y
+    length = float(getattr(entity, "has_length", None) or 4.4)
+    width = float(getattr(entity, "has_width", None) or 1.8)
+
+    rad = math.radians(float(yaw))
+    fx, fy = math.cos(rad), math.sin(rad)
+    lx, ly = -math.sin(rad), math.cos(rad)
+
+    def _corner(lon_scale: float, lat_scale: float) -> Tuple[float, float]:
+        return (
+            cx + lon_scale * length * fx + lat_scale * width * lx,
+            cy + lon_scale * length * fy + lat_scale * width * ly,
+        )
+
+    # Pulse blinker size/shade across frames so GIFs blink while single PNGs stay visible
+    blink_bright = (frame_idx // 2) % 2 == 0
+    blink_color = "#FF8C00" if blink_bright else "#F6AD55"
+    blink_size = 11 if blink_bright else 8
+
+    if has_left:
+        fl = _corner(0.45, 0.43)
+        rl = _corner(-0.45, 0.43)
+        ax.plot([fl[0], rl[0]], [fl[1], rl[1]], "o", color=blink_color, mec="#7B341E",
+                markersize=blink_size, mew=1.2, zorder=10)
+
+    if has_right:
+        fr = _corner(0.45, -0.43)
+        rr = _corner(-0.45, -0.43)
+        ax.plot([fr[0], rr[0]], [fr[1], rr[1]], "o", color=blink_color, mec="#7B341E",
+                markersize=blink_size, mew=1.2, zorder=10)
+
+    if has_brake:
+        brl = _corner(-0.46, 0.32)
+        brr = _corner(-0.46, -0.32)
+        ax.plot([brl[0], brr[0]], [brl[1], brr[1]], "s", color="#FF1744", mec="#63171B",
+                markersize=9, mew=1.1, zorder=10)
+
+
 def render_scene(scene: Scene,
                  bounds: Tuple[float, float, float, float],
                  output_file: Path,
@@ -200,15 +292,16 @@ def render_scene(scene: Scene,
                  total_frames: int,
                  scenario_name: str,
                  dpi: int = 150,
-                 max_time: Optional[float] = None):
+                 max_time: Optional[float] = None,
+                 is_violation: bool = False,
+                 force_accident_badge: bool = False,
+                 show_hud: bool = True):
     """
     Renders a single scene onto a matplotlib figure and saves it as PNG.
 
-    The plotting logic follows pyauto's visualizer exactly (visualizer.py, l. 347-535):
-    every individual with a WKT geometry is drawn (outline always), the class only decides colour, fill, heading
-    arrow and label. Differences to pyauto, needed for a stable GIF: fixed camera (global bounds) instead of
-    autoscaling, fixed figure size instead of the screen size, and a small HUD (title + status) instead of HTML.
-    Criticality phenomena are not drawn (the pyauto CLI does not pass any either).
+    Extends pyauto's static matplotlib renderer with visual traffic lights
+    (red/green/broken), vehicle turn blinkers, rear brake lights, and a
+    3-state HUD status badge (`[NORMAL FLOW]`, `[RULE VIOLATION]`, `[COLLISION DETECTED]`).
     """
     min_x, max_x, min_y, max_y = bounds
     aspect_ratio = (max_x - min_x) / max(1.0, (max_y - min_y))
@@ -224,7 +317,7 @@ def render_scene(scene: Scene,
     ax.set_xlim(min_x, max_x)
     ax.set_ylim(min_y, max_y)
 
-    is_accident = scene.has_accident()
+    is_accident = scene.has_accident() or force_accident_badge
     timestamp = getattr(scene, "_timestamp", frame_idx * 0.1)
 
     centroids_x = []
@@ -264,7 +357,11 @@ def render_scene(scene: Scene,
                     ax.plot(*points, alpha=.6, color=color)
 
                     # 2. Fill / decoration by class
-                    if _has_class(entity, "Bikeway_Lane"):
+                    if _has_class(entity, "Vehicle_Traffic_Light") or _has_class(entity, "Broken_Light_Sign"):
+                        _draw_traffic_light(ax, entity, shape, points)
+                    elif _has_class(entity, "Wait_Line"):
+                        ax.fill(*points, alpha=.65, color="#4A5568")
+                    elif _has_class(entity, "Bikeway_Lane"):
                         ax.fill(*points, alpha=.25, color="red")
                     elif _has_class(entity, "Pedestrian_Crossing"):
                         draw_crosswalk(ax, shape)
@@ -276,6 +373,7 @@ def render_scene(scene: Scene,
                             y_dir = (0.9 * math.sin(math.radians(yaw)))
                             ax.arrow(shape.centroid.x, shape.centroid.y, dx=x_dir, dy=y_dir, shape="full",
                                      length_includes_head=True, color="gray", alpha=0.6, head_width=1)
+                        _draw_vehicle_lights(ax, entity, shape, frame_idx)
 
                     # 3. Label for traffic entities (L4)
                     if len(_LABEL_CLASSES.intersection([str(c) for c in entity.INDIRECT_is_a])) > 0:
@@ -290,16 +388,25 @@ def render_scene(scene: Scene,
         logger.debug(f"Frame {frame_idx}: {len(no_geo_entities)} individuals without geometry: "
                      f"{', '.join(sorted(no_geo_entities))}")
 
-    # 5. HUD: title (pyauto shows "Scene <t> / <max_t>" above the plot) and status badge
-    time_str = f"Scene {timestamp:.3f} / {max_time:.3f}" if max_time is not None else f"Scene {timestamp:.3f}"
-    title_line = f"{scenario_name} | Frame {frame_idx:03d}/{total_frames - 1:03d} | {time_str}"
-    ax.set_title(title_line, fontsize=20, fontweight="bold", pad=16, loc="left", color=HUD_COLORS["title"])
+    # 5. HUD: title and 3-state status badge (visible by default unless --no-hud is passed)
+    if show_hud:
+        time_str = f"Scene {timestamp:.3f} / {max_time:.3f}" if max_time is not None else f"Scene {timestamp:.3f}"
+        title_line = f"{scenario_name} | Frame {frame_idx:03d}/{total_frames - 1:03d} | {time_str}"
+        ax.set_title(title_line, fontsize=20, fontweight="bold", pad=16, loc="left", color=HUD_COLORS["title"])
 
-    status_text = "[COLLISION DETECTED]" if is_accident else "[NORMAL FLOW]"
-    status_color = HUD_COLORS["accident"] if is_accident else HUD_COLORS["normal"]
-    ax.text(0.99, 0.98, status_text, transform=ax.transAxes, fontsize=16, fontweight="bold",
-            color="white", ha="right", va="top",
-            bbox=dict(boxstyle="square,pad=0.4", fc=status_color, ec="none"), zorder=12)
+        if is_accident:
+            status_text = "[COLLISION DETECTED]"
+            status_color = HUD_COLORS["accident"]
+        elif is_violation:
+            status_text = "[RULE VIOLATION]"
+            status_color = HUD_COLORS["violation"]
+        else:
+            status_text = "[NORMAL FLOW]"
+            status_color = HUD_COLORS["normal"]
+
+        ax.text(0.99, 0.98, status_text, transform=ax.transAxes, fontsize=16, fontweight="bold",
+                color="white", ha="right", va="top",
+                bbox=dict(boxstyle="square,pad=0.4", fc=status_color, ec="none"), zorder=12)
 
     fig.tight_layout()
     output_file.parent.mkdir(parents=True, exist_ok=True)
@@ -334,7 +441,9 @@ def create_overview_collage(initial_frame: Path,
                             overview_output: Path,
                             scenario_name: str,
                             has_accident: bool,
-                            accident_frame: Optional[int]):
+                            accident_frame: Optional[int],
+                            has_violation: bool = False,
+                            critical_idx: Optional[int] = None):
     """
     Combines initial frame and critical/collision frame into a single side-by-side overview image.
     """
@@ -365,11 +474,24 @@ def create_overview_collage(initial_frame: Path,
     fig.patch.set_facecolor("#2D3748")
     ax.axis("off")
 
-    status_str = f"CRITICAL COLLISION (FRAME {accident_frame})" if has_accident else "ACCIDENT-FREE SCENARIO"
+    if has_accident:
+        status_str = f"CRITICAL COLLISION (FRAME {accident_frame})"
+        status_col = "#FC8181"
+        right_label = f"Collision Frame ({accident_frame})"
+    elif has_violation:
+        f_lbl = f"FRAME {critical_idx}" if critical_idx is not None else "NO CRASH"
+        status_str = f"TRAFFIC RULE VIOLATION — NO CRASH ({f_lbl})"
+        status_col = "#F6AD55"
+        right_label = f"Peak Violation Frame ({critical_idx})"
+    else:
+        status_str = "SAFE / COMPLIANT SCENARIO"
+        status_col = "#68D391"
+        right_label = f"Key Passing Frame ({critical_idx})" if critical_idx is not None else "Final Frame"
+
     ax.text(0.02, 0.65, f"Scenario: {scenario_name}", fontsize=14, fontweight="bold", color="white", va="center")
     ax.text(0.02, 0.25, f"Status: {status_str}", fontsize=11, fontweight="bold",
-            color="#FC8181" if has_accident else "#68D391", va="center")
-    ax.text(0.25, 0.05, f"Left: Initial Frame (t=0.0s)   |   Right: Collision / Final Frame",
+            color=status_col, va="center")
+    ax.text(0.32, 0.05, f"Left: Initial Frame (t=0.0s)   |   Right: {right_label}",
             fontsize=9, color="#CBD5E0", va="bottom", ha="center")
 
     plt.tight_layout()
@@ -386,13 +508,26 @@ def create_overview_collage(initial_frame: Path,
     logger.info(f"Overview collage saved: {overview_output}")
 
 
+def _load_optional_metadata(kbs_path: Path) -> Dict[str, Any]:
+    """Reads `metadata.json` beside the `.kbs` file when present."""
+    meta_file = kbs_path.parent / "metadata.json"
+    if meta_file.exists():
+        try:
+            with open(meta_file, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return {}
+    return {}
+
+
 def export_scenario_visuals(kbs_path: Path,
                             output_dir: Optional[Path] = None,
                             hertz: int = 10,
                             fps: int = 10,
                             dpi: int = 150,
                             create_gif: bool = True,
-                            create_overview: bool = True) -> dict:
+                            create_overview: bool = True,
+                            show_hud: bool = True) -> dict:
     """
     Loads .kbs scenario and exports all frames, animated GIF, and overview collage.
     """
@@ -408,6 +543,17 @@ def export_scenario_visuals(kbs_path: Path,
 
     frames_dir = visuals_dir / "frames"
     frames_dir.mkdir(parents=True, exist_ok=True)
+
+    meta = _load_optional_metadata(kbs_path)
+    violation_frames_set: Set[int] = set()
+    if isinstance(meta.get("violation_frame_list"), list):
+        violation_frames_set.update(int(x) for x in meta["violation_frame_list"])
+    elif isinstance(meta.get("violation_frames"), list) and len(meta["violation_frames"]) == 2:
+        v0, v1 = int(meta["violation_frames"][0]), int(meta["violation_frames"][1])
+        violation_frames_set.update(range(v0, v1 + 1))
+
+    has_violation_meta = bool(meta.get("has_violation", False))
+    meta_acc_frame = meta.get("accident_frame", None)
 
     print(f"\n" + "=" * 65)
     print(f"[*] EXPORTING VISUALS: {scenario_name}")
@@ -428,6 +574,12 @@ def export_scenario_visuals(kbs_path: Path,
 
     print(f"[*] Rendering frames to PNG...")
     for idx, scene in enumerate(scenario):
+        if scene.has_accident() and accident_frame is None:
+            accident_frame = idx
+        elif meta_acc_frame is not None and idx >= int(meta_acc_frame) and accident_frame is None:
+            accident_frame = int(meta_acc_frame)
+
+        force_acc = accident_frame is not None and idx >= accident_frame
         frame_file = frames_dir / f"frame_{idx:03d}.png"
         render_scene(
             scene=scene,
@@ -437,12 +589,12 @@ def export_scenario_visuals(kbs_path: Path,
             total_frames=total_frames,
             scenario_name=scenario_name,
             dpi=dpi,
-            max_time=getattr(scenario, "_max_time", None)
+            max_time=getattr(scenario, "_max_time", None),
+            is_violation=(idx in violation_frames_set),
+            force_accident_badge=force_acc,
+            show_hud=show_hud,
         )
         frame_files.append(frame_file)
-
-        if scene.has_accident() and accident_frame is None:
-            accident_frame = idx
 
     print(f"[✓] Rendered {len(frame_files)} frame images in {frames_dir}")
 
@@ -455,14 +607,22 @@ def export_scenario_visuals(kbs_path: Path,
     # Create Overview Collage
     overview_file = visuals_dir / "overview.png"
     if create_overview:
-        critical_idx = accident_frame if accident_frame is not None else (total_frames - 1)
+        if accident_frame is not None:
+            critical_idx = accident_frame
+        elif meta.get("critical_frame") is not None:
+            critical_idx = min(total_frames - 1, max(0, int(meta["critical_frame"])))
+        else:
+            critical_idx = total_frames - 1
+
         create_overview_collage(
             initial_frame=frame_files[0],
             critical_frame=frame_files[critical_idx],
             overview_output=overview_file,
             scenario_name=scenario_name,
             has_accident=(accident_frame is not None),
-            accident_frame=accident_frame
+            accident_frame=accident_frame,
+            has_violation=has_violation_meta,
+            critical_idx=critical_idx,
         )
         print(f"[✓] Created overview collage: {overview_file}")
 
@@ -534,6 +694,11 @@ def main():
         action="store_true",
         help="Disable overview collage creation."
     )
+    parser.add_argument(
+        "--no-hud",
+        action="store_true",
+        help="Hide top title bar and top-right status badge (useful for unannotated VLM frames)."
+    )
 
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s")
@@ -572,7 +737,8 @@ def main():
             fps=args.fps,
             dpi=args.dpi,
             create_gif=not args.no_gif,
-            create_overview=not args.no_overview
+            create_overview=not args.no_overview,
+            show_hud=not args.no_hud
         )
 
 

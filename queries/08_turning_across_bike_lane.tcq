@@ -1,0 +1,18 @@
+# Right-turning car cutting across a straight-riding bicycle in a bike lane
+
+PREFIX l1d: <http://purl.org/auto/l1_de#>
+PREFIX l4d: <http://purl.org/auto/l4_de#>
+PREFIX phy: <http://purl.org/auto/physics#>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+
+G (l4d:Passenger_Car(?x) ^ l4d:Bicycle(?b))
+	&
+F
+(
+	(phy:is_in_proximity(?x,?b) ^ l1d:Bikeway_Lane(bl) ^ geo:sfIntersects(?b,bl) ^ !geo:sfIntersects(?x,bl))
+		&
+	X[!] F
+	(
+		geo:sfIntersects(?b,bl) ^ geo:sfIntersects(?x,bl) ^ phy:is_near(?x,?b)
+	)
+)

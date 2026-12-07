@@ -70,26 +70,46 @@ except ImportError:
 
 from tobm.scenarios.xcrossing import XCrossing
 from tobm.scenarios.tcrossing import TCrossing
+from SimGenPipePreparation.parametric_scenarios import (
+    ARCHETYPE_SPECS,
+    OUTCOME_MODES,
+    BG_TRAFFIC_LEVELS,
+    generate_parametric_scenario,
+    verify_scenario_with_lean,
+    metadata_to_csv_record,
+)
+from SimGenPipePreparation.export_visuals import export_scenario_visuals
 
 logger = logging.getLogger("generate_scene")
 
 CSV_COLUMNS = [
     "scenario_name",
+    "archetype",
+    "outcome_mode",
     "standard_designation",
     "intersection_type",
     "num_roads",
     "num_vehicles",
     "num_pedestrians",
     "num_bicycles",
+    "bg_traffic",
+    "has_violation",
+    "violation_frames",
+    "violated_rules",
+    "violating_actors",
+    "victim_actors",
     "has_accident",
     "accident_frame",
+    "min_distance_m",
     "collision_type",
     "traffic_light_state",
     "duration_sec",
     "frequency_hz",
     "total_frames",
+    "lean_status",
+    "lean_satisfied_rules",
     "kbs_path",
-    "created_at"
+    "created_at",
 ]
 
 SCENARIO_METADATA_DEFAULTS = {
@@ -167,7 +187,7 @@ def update_csv_registry(csv_path: Path, record: dict):
         rows.append(record)
 
     with open(csv_path, mode="w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
+        writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS, extrasaction="ignore", restval="")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -345,33 +365,60 @@ def run_tobm_generation(scenario_type: str,
 
 
 def main():
+    legacy_types = ["pedestrian", "t_bone", "head_on", "rear_end", "xcrossing", "tobm_x", "tobm_t"]
+    parametric_types = list(ARCHETYPE_SPECS.keys())
+
     parser = argparse.ArgumentParser(
         prog="generate_scene.py",
         description="Generate traffic scenarios and update the common CSV registry."
     )
     parser.add_argument(
         "--type", "-t",
-        choices=["pedestrian", "t_bone", "head_on", "rear_end", "xcrossing", "tobm_x", "tobm_t"],
-        default="pedestrian",
-        help="Type of scenario to generate."
+        choices=parametric_types + legacy_types,
+        default="priority_right",
+        help="Scenario archetype (9 parametric archetypes or legacy types)."
+    )
+    parser.add_argument(
+        "--mode", "-m",
+        choices=list(OUTCOME_MODES),
+        default="violation_crash",
+        help="Outcome mode for parametric archetypes ('safe', 'violation_no_crash', 'violation_crash')."
+    )
+    parser.add_argument(
+        "--bg-traffic",
+        choices=list(BG_TRAFFIC_LEVELS),
+        default="low",
+        help="Non-interfering background traffic level ('none', 'low', 'medium'). Default: 'low'."
     )
     parser.add_argument(
         "--name", "-n",
         type=str,
         default=None,
-        help="Unique scenario name. If omitted, automatically generated with timestamp."
+        help="Unique scenario name. If omitted, automatically generated."
     )
     parser.add_argument(
         "--duration", "-d",
         type=float,
         default=None,
-        help="Simulation duration in seconds (defaults to 2.0s for deterministic, 5.0s for TOBM)."
+        help="Simulation duration in seconds (defaults to 4.0s for parametric, 2.0s legacy, 5.0s TOBM)."
     )
     parser.add_argument(
         "--hertz", "-hz",
         type=int,
         default=10,
         help="Simulation frequency in Hertz. Default: 10."
+    )
+    parser.add_argument(
+        "--speed1",
+        type=float,
+        default=None,
+        help="Optional custom speed (m/s) for primary actor 1."
+    )
+    parser.add_argument(
+        "--speed2",
+        type=float,
+        default=None,
+        help="Optional custom speed (m/s) for primary actor 2."
     )
     parser.add_argument(
         "--scaling", "-s",
@@ -393,7 +440,22 @@ def main():
     parser.add_argument(
         "--no-stop",
         action="store_true",
-        help="Do not stop simulation after collision occurs (for deterministic scenarios)."
+        help="Do not stop simulation after collision occurs (for legacy deterministic scenarios)."
+    )
+    parser.add_argument(
+        "--render", "-r",
+        action="store_true",
+        help="Render PNG frames, animated GIF, and overview collage after generation."
+    )
+    parser.add_argument(
+        "--no-hud",
+        action="store_true",
+        help="Hide top title and status badge when rendering visuals."
+    )
+    parser.add_argument(
+        "--verify-lean",
+        action="store_true",
+        help="Run formal Lean 4 temporal verification (`Lean_reasoner`) on generated .kbs trace."
     )
     parser.add_argument(
         "--output-dir", "-o",
@@ -410,9 +472,14 @@ def main():
 
     args = parser.parse_args()
 
-    # Generate timestamped scenario name if not provided
+    is_parametric = args.type in ARCHETYPE_SPECS
     timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
-    scenario_name = args.name if args.name else f"scene_{args.type}_{timestamp_str}"
+    if args.name:
+        scenario_name = args.name
+    elif is_parametric:
+        scenario_name = f"{args.type}_{args.mode}"
+    else:
+        scenario_name = f"scene_{args.type}_{timestamp_str}"
 
     out_base_dir = Path(args.output_dir).resolve()
     scenario_dir = out_base_dir / scenario_name
@@ -420,19 +487,36 @@ def main():
 
     csv_path = Path(args.csv_file).resolve() if args.csv_file else out_base_dir / "scenarios_summary.csv"
 
-    # Set duration default if omitted
     if args.duration is not None:
         duration = args.duration
+    elif is_parametric:
+        duration = 4.0
     else:
         duration = 5.0 if args.type.startswith("tobm_") else 2.0
 
     print(f"\n" + "=" * 65)
     print(f"[*] GENERATING SCENARIO: {scenario_name}")
-    print(f"[*] Type: {args.type} | Duration: {duration}s | Rate: {args.hertz}Hz")
+    print(f"[*] Type: {args.type} | Mode: {args.mode if is_parametric else 'legacy'} | Duration: {duration}s | Rate: {args.hertz}Hz")
     print(f"[*] Target Directory: {scenario_dir}")
     print(f"=" * 65)
 
-    if args.type.startswith("tobm_"):
+    if is_parametric:
+        meta = generate_parametric_scenario(
+            archetype=args.type,
+            mode=args.mode,
+            name=scenario_name,
+            output_scenario_dir=scenario_dir,
+            duration=duration,
+            hertz=args.hertz,
+            bg_traffic=args.bg_traffic,
+            speed1=args.speed1,
+            speed2=args.speed2,
+        )
+        if args.verify_lean:
+            print(f"[*] Verifying scenario rules formally with Lean 4 ...")
+            meta = verify_scenario_with_lean(scenario_dir, meta)
+        record = metadata_to_csv_record(meta)
+    elif args.type.startswith("tobm_"):
         record = run_tobm_generation(
             scenario_type=args.type,
             name=scenario_name,
@@ -450,23 +534,36 @@ def main():
             duration=duration,
             hertz=args.hertz,
             output_scenario_dir=scenario_dir,
-            stop_at_accident=not args.no_stop
+            stop_at_accident=not args.no_stop,
+            speed1=args.speed1,
+            speed2=args.speed2,
         )
 
     # Update CSV registry
     update_csv_registry(csv_path, record)
 
+    if args.render:
+        kbs_file = scenario_dir / f"{scenario_name}.kbs"
+        if kbs_file.exists():
+            export_scenario_visuals(
+                kbs_path=kbs_file,
+                output_dir=scenario_dir / "visuals",
+                hertz=args.hertz,
+                fps=args.hertz,
+                show_hud=not args.no_hud,
+            )
+
     print(f"\n[✓] Scenario generated and registered successfully:")
     print(f"    • Scenario Name:     {record['scenario_name']}")
     print(f"    • Standard Type:     {record['standard_designation']}")
-    print(f"    • Intersection Type: {record['intersection_type']}")
-    print(f"    • Number of Roads:   {record['num_roads']}")
-    print(f"    • Vehicles:          {record['num_vehicles']}")
-    print(f"    • Pedestrians:       {record['num_pedestrians']}")
-    print(f"    • Cyclists:          {record['num_bicycles']}")
-    print(f"    • Collision (Accident): {'💥 YES' if record['has_accident'] else '❌ NO'}")
+    if record.get("outcome_mode"):
+        print(f"    • Outcome Mode:      {record['outcome_mode']}")
+        print(f"    • Rule Violation:    {'⚠️ YES (' + str(record.get('violated_rules', '')) + ')' if record.get('has_violation') else '✅ NO'}")
+    print(f"    • Collision (Crash): {'💥 YES' if record['has_accident'] else '❌ NO'}")
     if record['has_accident']:
         print(f"    • Collision Frame:   {record['accident_frame']}")
+    if record.get("lean_status") and record.get("lean_status") != "skipped":
+        print(f"    • Lean 4 Status:     {record['lean_status']} ({record.get('lean_satisfied_rules', '')})")
     print(f"    • Total Frames:      {record['total_frames']}")
     print(f"    • KBS Manifest:      {record['kbs_path']}")
     print(f"    • Registry Updated:  {csv_path}")

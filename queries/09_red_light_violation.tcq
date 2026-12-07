@@ -1,0 +1,20 @@
+# Entering a signalized crossing across a wait line on a red traffic light
+
+PREFIX l1c: <http://purl.org/auto/l1_core#>
+PREFIX l1d: <http://purl.org/auto/l1_de#>
+PREFIX l4c: <http://purl.org/auto/l4_core#>
+PREFIX l6d: <http://purl.org/auto/l6_de#>
+PREFIX com: <http://purl.org/auto/communication#>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+
+G (l4c:Vehicle(?x) ^ l1d:Vehicle_Traffic_Light(?tl))
+	&
+F
+(
+	(l1c:Driveable_Lane(l) ^ geo:sfIntersects(?x,l) ^ l1d:is_signed_by(l,?tl) ^ l6d:Red_Light(r) ^ com:delivers_signal(?tl,r) ^ l1c:Crossing(c) ^ !geo:sfIntersects(?x,c))
+		&
+	X[!] F
+	(
+		l1d:Wait_Line(wl) ^ geo:sfIntersects(?x,wl) ^ F (geo:sfIntersects(?x,c) ^ com:delivers_signal(?tl,r))
+	)
+)

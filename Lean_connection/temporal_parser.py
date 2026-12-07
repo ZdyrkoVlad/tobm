@@ -391,26 +391,45 @@ class KBSParser:
         all_properties: Set[str] = set()
         all_subclasses: List[SubClassAxiom] = []
 
-        # Find optional scenery file in same directory
+        # Find optional scenery file in same directory (prefer <kbs_stem>_scenery.owl)
+        kbs_stem = os.path.splitext(os.path.basename(kbs_path))[0]
+        preferred_scenery = os.path.join(base_dir, f"{kbs_stem}_scenery.owl")
         scenery_file = None
-        for cand in os.listdir(base_dir):
-            if "scenery" in cand.lower() and cand.endswith(".owl"):
-                scenery_file = os.path.join(base_dir, cand)
-                break
+        if os.path.exists(preferred_scenery):
+            scenery_file = preferred_scenery
+        else:
+            for cand in sorted(os.listdir(base_dir)):
+                if "scenery" in cand.lower() and cand.endswith(".owl"):
+                    scenery_file = os.path.join(base_dir, cand)
+                    break
+
+        static_class_assertions: Set[Tuple[str, str]] = set()
+        static_property_assertions: Set[Tuple[str, str, str]] = set()
 
         if scenery_file and os.path.exists(scenery_file):
-            scenery_model = self.owl_parser.parse_files([scenery_file])
+            # Use a fresh OWLParser so triples never leak across files or scenarios
+            scenery_model = OWLParser().parse_files([scenery_file])
             all_classes.update(scenery_model.classes)
             all_subclasses.extend(scenery_model.subclass_axioms)
-            for ind_name in scenery_model.individuals:
+            for ind_name, ind_info in scenery_model.individuals.items():
                 all_individuals.add(ind_name)
+                for t_name in ind_info.types:
+                    static_class_assertions.add((ind_name, t_name))
+            for passert in scenery_model.property_assertions:
+                all_individuals.add(passert.subject)
+                all_individuals.add(passert.object)
+                all_properties.add(passert.property)
+                static_property_assertions.add(
+                    (passert.subject, passert.property, passert.object)
+                )
 
         for step_idx, fname in enumerate(frame_files):
             fpath = os.path.join(base_dir, fname)
             if not os.path.exists(fpath):
                 fpath = fname if os.path.exists(fname) else fpath
 
-            model = self.owl_parser.parse_files([fpath])
+            # Parse each frame into its own isolated RDFLib graph
+            model = OWLParser().parse_files([fpath])
 
             all_classes.update(model.classes)
             for ax in model.subclass_axioms:
@@ -420,7 +439,9 @@ class KBSParser:
             step_data = TimeStepData(
                 step_index=step_idx,
                 file_name=fname,
-                file_path=fpath
+                file_path=fpath,
+                class_assertions=set(static_class_assertions),
+                property_assertions=set(static_property_assertions),
             )
 
             for ind_name, ind_info in model.individuals.items():
@@ -441,10 +462,20 @@ class KBSParser:
         # Standard traffic hierarchy fallbacks if missing from partial frames
         default_subclasses = [
             SubClassAxiom("Passenger_Car", "Vehicle"),
-            SubClassAxiom("Pedestrian", "Vulnerable_Road_User"),
-            SubClassAxiom("Bicyclist", "Vulnerable_Road_User"),
+            SubClassAxiom("Bicycle", "Two_Wheeler"),
             SubClassAxiom("Two_Wheeler", "Vehicle"),
             SubClassAxiom("Motorcycle", "Vehicle"),
+            SubClassAxiom("Pedestrian", "Vulnerable_Road_User"),
+            SubClassAxiom("Bicyclist", "Vulnerable_Road_User"),
+            SubClassAxiom("Pedestrian_Crossing", "Pedestrian_Way"),
+            SubClassAxiom("Bikeway_Lane", "Lane"),
+            SubClassAxiom("Wait_Line", "Road_Element"),
+            SubClassAxiom("Vehicle_Traffic_Light", "Light_Sign"),
+            SubClassAxiom("Broken_Light_Sign", "Light_Sign"),
+            SubClassAxiom("Light_Sign", "Traffic_Sign"),
+            SubClassAxiom("Red_Light", "Signal"),
+            SubClassAxiom("Green_Light", "Signal"),
+            SubClassAxiom("Brake_Light", "Vehicle_Light"),
         ]
         for ax in default_subclasses:
             if ax not in all_subclasses:
