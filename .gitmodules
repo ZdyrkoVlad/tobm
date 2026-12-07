@@ -1,3 +1,4 @@
 [submodule "pyauto"]
 	path = pyauto
-	url = https://github.com/lu-w/pyauto.git
+	url = https://github.com/ZdyrkoVlad/pyauto.git
+	branch = simgen-opensource
