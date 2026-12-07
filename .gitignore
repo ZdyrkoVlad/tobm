@@ -169,3 +169,9 @@ SimGenPipePreparation/scenes/*/
 SimGenPipePreparation/*.zip
 SimGenPipePreparation/tobm_outputs/
 tobm_outputs.zip
+
+# Lean build files and local outputs
+.lake/
+.tmp_eval/
+Lean_connection/output/
+Lean_reasoner/output/

@@ -1,9 +1,0 @@
-{
-  "success": true,
-  "returncode": 0,
-  "theorems_proved": 6,
-  "errors_count": 0,
-  "duration_sec": 4.071,
-  "owl_file": "data/x/1/x_s0_n1_i_0.owl",
-  "lean_file": "/tmp/x_s0_n1_i_0.lean"
-}
